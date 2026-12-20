@@ -1,0 +1,540 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+  Ruler,
+  CalendarCheck,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
+import slateBg from '../assets/images/chalkboard_slate_bg_1797694869932.jpg';
+import woodGrainBg from '../assets/images/oak_wood_grain_1797694940619.jpg';
+import {
+  DAYS_DATA,
+  KHMER_ANIMAL_YEARS,
+  KHMER_SAKS,
+  LUNAR_MONTHS_LIST,
+  SOLAR_MONTHS_LIST,
+  ZODIAC_MOTIFS,
+  generateYearSeries,
+  toKhmerNum,
+  type EditableYearSet,
+  type FlashcardData,
+  type SizingSettings,
+} from '../data/calendarData';
+import { computePerCardWidthMm, measureMaxTextEm } from '../utils/measureKhmerWidth';
+import { FlashcardItem } from './FlashcardItem';
+
+interface BoardSlotConfig {
+  id: string;
+  row: 1 | 2;
+  label: string;
+  items: FlashcardData[];
+}
+
+export type BoardIndices = Record<string, number>;
+
+interface InteractiveBlackboardProps {
+  sizing: SizingSettings;
+  yearSet: EditableYearSet;
+  textOverrides?: Record<string, string>;
+  indices: BoardIndices;
+  onChangeIndex: (slotId: string, nextIndex: number) => void;
+  onResetToday: () => void;
+  onResetDefault: () => void;
+}
+
+export function buildBoardSlots(
+  yearSet: EditableYearSet,
+  textOverrides: Record<string, string> = {}
+): BoardSlotConfig[] {
+  const withOverride = (card: FlashcardData, overrideKey?: string): FlashcardData => {
+    const key = overrideKey ?? card.id;
+    const val = textOverrides[key];
+    return val !== undefined ? { ...card, text: val } : card;
+  };
+  const lunarDayCards: FlashcardData[] = Array.from({ length: 15 }, (_, i) => ({
+    id: `bd-ld-${i + 1}`,
+    section: 'lunarDays',
+    text: toKhmerNum(i + 1),
+    isLargeNumber: true,
+    palette: { bg: '#EFF6FF', text: '#1E3A8A', border: '#60A5FA', accent: '#2563EB', softBg: '#FFFFFF' },
+    motif: 'lunar-badge',
+  }));
+
+  const phaseCards: FlashcardData[] = [
+    {
+      id: 'bd-ph-1',
+      section: 'static',
+      text: 'កើត',
+      palette: { bg: '#E0F2FE', text: '#075985', border: '#38BDF8', accent: '#0284C7', softBg: '#F0F9FF' },
+      motif: 'waxing',
+    },
+    {
+      id: 'bd-ph-2',
+      section: 'static',
+      text: 'រោច',
+      palette: { bg: '#E0E7FF', text: '#312E81', border: '#818CF8', accent: '#4F46E5', softBg: '#EEF2FF' },
+      motif: 'waning',
+    },
+  ];
+
+  const lunarMonthCards: FlashcardData[] = LUNAR_MONTHS_LIST.map((m, idx) => ({
+    id: `bd-lm-${idx + 1}`,
+    section: 'lunarMonths',
+    text: `ខែ${m}`,
+    palette: { bg: '#DCFCE7', text: '#065F46', border: '#34D399', accent: '#059669', softBg: '#ECFDF5' },
+    motif: 'moon',
+  }));
+
+  const yearAnimalCards: FlashcardData[] = KHMER_ANIMAL_YEARS.map((text, idx) =>
+    withOverride(
+      {
+        id: `bd-ya-${idx}`,
+        section: 'animalYears',
+        text,
+        palette: { bg: '#F3E8FF', text: '#581C87', border: '#C084FC', accent: '#9333EA', softBg: '#FAF5FF' },
+        motif: ZODIAC_MOTIFS[idx] ?? 'star',
+      },
+      `ay-${idx + 1}`
+    )
+  );
+
+  const sakCards: FlashcardData[] = KHMER_SAKS.map((text, idx) =>
+    withOverride(
+      {
+        id: `bd-sak-${idx}`,
+        section: 'saks',
+        text,
+        palette: { bg: '#EDE9FE', text: '#4C1D95', border: '#A78BFA', accent: '#7C3AED', softBg: '#F5F3FF' },
+        motif: 'sak',
+      },
+      `sak-${idx + 1}`
+    )
+  );
+
+  const beCards: FlashcardData[] = generateYearSeries(yearSet.buddhistEra, 'ព.ស. ', 2570, 10).map(
+    (text, idx) =>
+      withOverride(
+        {
+          id: `bd-be-${idx}`,
+          section: 'buddhistYears',
+          text,
+          palette: { bg: '#FEF3C7', text: '#92400E', border: '#FBBF24', accent: '#D97706', softBg: '#FFFBEB' },
+          motif: 'lotus',
+        },
+        `be-${idx + 1}`
+      )
+  );
+
+  const solarDayCards: FlashcardData[] = Array.from({ length: 31 }, (_, i) => ({
+    id: `bd-sd-${i + 1}`,
+    section: 'solarDays',
+    text: `ទី${toKhmerNum(i + 1)}`,
+    palette: { bg: '#FFF7ED', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFFBEB' },
+    motif: 'solar-badge',
+  }));
+
+  const solarMonthCards: FlashcardData[] = SOLAR_MONTHS_LIST.map((m, idx) => ({
+    id: `bd-sm-${idx + 1}`,
+    section: 'solarMonths',
+    text: `ខែ${m}`,
+    palette: { bg: '#FFE4E6', text: '#9F1239', border: '#FB7185', accent: '#E11D48', softBg: '#FFF1F2' },
+    motif: 'sun',
+  }));
+
+  const solarYearCards: FlashcardData[] = generateYearSeries(yearSet.solarYear, 'ឆ្នាំ', 2026, 10).map(
+    (text, idx) =>
+      withOverride(
+        {
+          id: `bd-sy-${idx}`,
+          section: 'solarYears',
+          text,
+          palette: { bg: '#FEE2E2', text: '#991B1B', border: '#F87171', accent: '#DC2626', softBg: '#FEF2F2' },
+          motif: 'globe',
+        },
+        `sy-${idx + 1}`
+      )
+  );
+
+  return [
+    { id: 'day', row: 1, label: 'ថ្ងៃ', items: DAYS_DATA.map((d) => withOverride(d)) },
+    {
+      id: 'l-day',
+      row: 1,
+      label: 'លេខថ្ងៃ',
+      items: lunarDayCards.map((c, idx) => withOverride(c, `ld-${idx + 1}`)),
+    },
+    {
+      id: 'phase',
+      row: 1,
+      label: 'កើត/រោច',
+      items: phaseCards.map((c, idx) => withOverride(c, idx === 0 ? 'st-koeut' : 'st-roch')),
+    },
+    {
+      id: 'l-month',
+      row: 1,
+      label: 'ខែចន្ទគតិ',
+      items: lunarMonthCards.map((c, idx) => withOverride(c, `lm-${idx + 1}`)),
+    },
+    { id: 'year-animal', row: 2, label: 'ឆ្នាំ', items: yearAnimalCards },
+    { id: 'sak', row: 2, label: 'ស័ក', items: sakCards },
+    { id: 'be', row: 2, label: 'ព.ស.', items: beCards },
+    { id: 's-day', row: 2, label: 'ថ្ងៃទី', items: solarDayCards },
+    {
+      id: 's-month',
+      row: 2,
+      label: 'ខែ',
+      items: solarMonthCards.map((c, idx) => withOverride(c, `sm-${idx + 1}`)),
+    },
+    { id: 's-year', row: 2, label: 'គ.ស.', items: solarYearCards },
+  ];
+}
+
+export function InteractiveBlackboard({
+  sizing,
+  yearSet,
+  textOverrides = {},
+  indices,
+  onChangeIndex,
+  onResetToday,
+  onResetDefault,
+}: InteractiveBlackboardProps) {
+  const [showRuler, setShowRuler] = useState(false);
+  const [fitMode, setFitMode] = useState(true);
+  const pointerStartY = useRef<Record<string, number>>({});
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const boardContentRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(1040);
+  const [contentHeight, setContentHeight] = useState(460);
+
+  const slots = buildBoardSlots(yearSet, textOverrides);
+  const row1 = slots.filter((s) => s.row === 1);
+  const row2 = slots.filter((s) => s.row === 2);
+
+  // One shared px-per-mm scale across the entire blackboard so height AND font size remain dead-level equal
+  const pxPerMm = 1.62;
+  const previewCardH = Math.round(Math.min(176, Math.max(118, sizing.heightMm * pxPerMm)));
+
+  const getSlotCardWidthMm = (slot: BoardSlotConfig, card: FlashcardData): number => {
+    if (sizing.cardLengthMode === 'uniform') return sizing.widthMm;
+    if (sizing.cardLengthMode === 'per-card') {
+      return computePerCardWidthMm(card.text, sizing.fontSizeMm, sizing.paper);
+    }
+    const maxEm = measureMaxTextEm(slot.items.map((item) => item.text));
+    const minWidthMm = Math.max(34, Math.ceil(sizing.fontSizeMm * 3.1));
+    return Math.max(minWidthMm, Math.ceil(sizing.fontSizeMm * maxEm + 13));
+  };
+
+  const getSlotValue = (slot: BoardSlotConfig) => {
+    const idx = ((indices[slot.id] ?? 0) % slot.items.length + slot.items.length) % slot.items.length;
+    return { idx, card: slot.items[idx] };
+  };
+
+  const cardGapPx = 16;
+  const rowNaturalWidth = (rowSlots: BoardSlotConfig[]) => {
+    const sumCards = rowSlots.reduce((acc, slot) => {
+      const { card } = getSlotValue(slot);
+      return acc + Math.round(getSlotCardWidthMm(slot, card) * pxPerMm);
+    }, 0);
+    return sumCards + Math.max(0, rowSlots.length - 1) * cardGapPx + 72;
+  };
+
+  const naturalBoardWidth = Math.max(820, rowNaturalWidth(row1), rowNaturalWidth(row2));
+
+  useEffect(() => {
+    const containerEl = boardContainerRef.current;
+    const contentEl = boardContentRef.current;
+    if (!containerEl || !contentEl) return;
+
+    const updateSizes = () => {
+      setContainerWidth(Math.max(240, containerEl.clientWidth));
+      setContentHeight(Math.max(320, contentEl.scrollHeight));
+    };
+
+    updateSizes();
+    const ro = new ResizeObserver(updateSizes);
+    ro.observe(containerEl);
+    ro.observe(contentEl);
+    return () => ro.disconnect();
+  }, [sizing, indices, showRuler, fitMode, naturalBoardWidth]);
+
+  const effectiveScale = fitMode ? Math.min(1, containerWidth / naturalBoardWidth) : 1;
+  const scaledHeight = Math.ceil(contentHeight * effectiveScale);
+  const offsetLeftPx =
+    fitMode && containerWidth > naturalBoardWidth * effectiveScale
+      ? Math.round((containerWidth - naturalBoardWidth * effectiveScale) / 2)
+      : 0;
+
+  const fullSentence = `${getSlotValue(slots[0]).card.text} ${getSlotValue(slots[1]).card.text}${getSlotValue(slots[2]).card.text} ${getSlotValue(slots[3]).card.text} ${getSlotValue(slots[4]).card.text} ${getSlotValue(slots[5]).card.text} ${getSlotValue(slots[6]).card.text} ត្រូវនឹងថ្ងៃ${getSlotValue(slots[7]).card.text} ${getSlotValue(slots[8]).card.text} ${getSlotValue(slots[9]).card.text}`;
+
+  const sizeModeLabel =
+    sizing.cardLengthMode === 'by-category'
+      ? `អក្សរ ${sizing.fontSizeMm} mm · ស្មើតាមប្រភេទ`
+      : sizing.cardLengthMode === 'per-card'
+      ? `អក្សរ ${sizing.fontSizeMm} mm · ប្រវែងតាមពាក្យ`
+      : `${sizing.widthMm} × ${sizing.heightMm} mm · ស្មើគ្នា`;
+
+  const renderScrewBracket = (side: 'left' | 'right') => (
+    <div
+      className={`rod-bracket relative flex h-6 w-4 items-center justify-center rounded-sm shrink-0 z-10 ${
+        side === 'left' ? '-mr-0.5' : '-ml-0.5'
+      }`}
+    >
+      <div className="flex flex-col items-center justify-between h-4">
+        <span className="h-1.5 w-1.5 rounded-full bg-slate-700 shadow-inner border border-slate-300/60" />
+        <span className="h-1.5 w-1.5 rounded-full bg-slate-700 shadow-inner border border-slate-300/60" />
+      </div>
+    </div>
+  );
+
+  const renderRow = (rowSlots: BoardSlotConfig[], rowLabel: string) => (
+    <div className="relative w-full">
+      {/* Crisp single-line chalk shelf header */}
+      <div className="mb-3 flex items-center justify-between gap-4 px-5 text-xs font-medium text-emerald-50/90 whitespace-nowrap">
+        <span className="tracking-wide drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+          {rowLabel}
+        </span>
+        <span className="font-mono text-[11px] tabular-nums text-emerald-100/80 rounded bg-black/25 px-2.5 py-0.5 border border-white/10">
+          {sizeModeLabel}
+        </span>
+      </div>
+
+      {/* Hanging rod spanning wall-to-wall across the slate interior */}
+      <div className="relative flex items-center px-1 z-10">
+        {renderScrewBracket('left')}
+        <div className="metal-rod h-3 flex-1 rounded-full" />
+        {renderScrewBracket('right')}
+      </div>
+
+      {/* Cards hanging directly from the steel rod via realistic chrome binder rings */}
+      <div className="relative z-20 flex flex-nowrap items-start justify-center px-6 pt-3 pb-2" style={{ gap: `${cardGapPx}px` }}>
+        {rowSlots.map((slot) => {
+          const { idx, card } = getSlotValue(slot);
+          const cardWidthMm = getSlotCardWidthMm(slot, card);
+          const cardWidthPx = Math.round(cardWidthMm * pxPerMm);
+          const step = (delta: number) => {
+            const next = (idx + delta + slot.items.length) % slot.items.length;
+            onChangeIndex(slot.id, next);
+          };
+
+          return (
+            <div key={slot.id} className="group flex flex-col items-center gap-3.5 shrink-0">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={`${slot.label}: ${card.text}`}
+                className="relative cursor-pointer touch-pan-x focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-xl transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                onClick={() => step(1)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    step(1);
+                  } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    step(-1);
+                  }
+                }}
+                onPointerDown={(e) => {
+                  pointerStartY.current[slot.id] = e.clientY;
+                }}
+                onPointerUp={(e) => {
+                  const start = pointerStartY.current[slot.id];
+                  if (start === undefined) return;
+                  const diff = e.clientY - start;
+                  if (Math.abs(diff) > 22) {
+                    e.stopPropagation();
+                    step(diff < 0 ? 1 : -1);
+                  }
+                  delete pointerStartY.current[slot.id];
+                }}
+              >
+                <FlashcardItem
+                  key={`${slot.id}-${idx}`}
+                  card={card}
+                  sizing={sizing}
+                  mode="board"
+                  cardWidthMmOverride={cardWidthMm}
+                  widthOverride={`${cardWidthPx}px`}
+                  heightOverride={`${previewCardH}px`}
+                  boardPxPerMm={pxPerMm}
+                  showRulerOverlay={showRuler}
+                  stackDepth={slot.items.length >= 3 ? 2 : 1}
+                />
+              </div>
+
+              {/* Tactile understated flip stepper below each hanging deck */}
+              <div
+                className={`flex items-center gap-1 rounded-lg bg-black/30 px-1.5 py-0.5 border border-white/10 backdrop-blur-[2px] ${
+                  showRuler ? 'mt-4' : ''
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  className="flex h-6 w-6 items-center justify-center rounded text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
+                  title={`ថយក្រោយ (${slot.label})`}
+                  aria-label={`ថយក្រោយ ${slot.label}`}
+                >
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </button>
+                <span className="min-w-[44px] text-center text-[11px] font-medium text-emerald-100 whitespace-nowrap">
+                  {slot.label}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  className="flex h-6 w-6 items-center justify-center rounded text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
+                  title={`ទៅមុខ (${slot.label})`}
+                  aria-label={`ទៅមុខ ${slot.label}`}
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return (
+    <section aria-label="ក្តារខៀនអន្តរកម្ម" className="w-full">
+      {/* Compact toolbar directly above blackboard */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-moul text-base md:text-lg text-slate-800">
+            ក្តារខៀនសាកល្បងវិលជុំ
+          </h2>
+          <p className="text-sm text-slate-600 mt-0.5">
+            ទិដ្ឋភាពក្តារខៀនពិត — ចុចលើកាត ឬប៊ូតុង ▲▼ ដើម្បីប្តូរថ្ងៃ ខែ ឆ្នាំ ដូចព្យួរលើកងពិតៗ។
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFitMode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              fitMode
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {fitMode ? <Maximize2 className="h-3.5 w-3.5" /> : <Minimize2 className="h-3.5 w-3.5" />}
+            {fitMode ? 'ពង្រីក' : 'សមនឹងអេក្រង់'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRuler((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              showRuler
+                ? 'border-amber-500 bg-amber-50 text-amber-900'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <Ruler className="h-3.5 w-3.5" />
+            {showRuler ? 'លាក់ទំហំ mm' : 'មើលទំហំ mm'}
+          </button>
+          <button
+            type="button"
+            onClick={onResetToday}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 hover:bg-sky-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <CalendarCheck className="h-3.5 w-3.5" />
+            ថ្ងៃនេះ
+          </button>
+          <button
+            type="button"
+            onClick={onResetDefault}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            កំណត់ដើម
+          </button>
+        </div>
+      </div>
+
+      {/* Photorealistic Honey-Oak Wooden Classroom Chalkboard */}
+      <div
+        className="chalkboard-frame rounded-2xl p-2 sm:p-3 md:p-4"
+        style={{ backgroundImage: `linear-gradient(180deg, rgba(255,235,205,0.12) 0%, rgba(35,15,2,0.22) 100%), url(${woodGrainBg})` }}
+      >
+        {/* Real Slate Chalkboard Surface */}
+        <div
+          className="chalkboard-surface relative rounded-lg overflow-hidden"
+          style={{
+            backgroundImage: `radial-gradient(ellipse at 50% 0%, rgba(255,250,230,0.12) 0%, transparent 55%), linear-gradient(180deg, rgba(6,38,29,0.22) 0%, rgba(3,24,18,0.34) 100%), url(${slateBg})`,
+          }}
+        >
+          {/* Auto-fit viewport wrapper (scales entire board cleanly on mobile, or scrolls when zoomed) */}
+          <div
+            ref={boardContainerRef}
+            className={fitMode ? 'relative w-full overflow-hidden' : 'relative w-full overflow-x-auto'}
+            style={fitMode ? { height: `${scaledHeight}px` } : undefined}
+          >
+            <div
+              ref={boardContentRef}
+              className="flex flex-col gap-7 py-6"
+              style={{
+                width: `${naturalBoardWidth}px`,
+                transform: fitMode ? `translateX(${offsetLeftPx}px) scale(${effectiveScale})` : 'none',
+                transformOrigin: 'top left',
+                margin: fitMode ? 0 : '0 auto',
+              }}
+            >
+              {renderRow(row1, 'ជួរទី ១ · ថ្ងៃ និងកាលបរិច្ឆេទចន្ទគតិ')}
+              {renderRow(row2, 'ជួរទី ២ · ឆ្នាំ ស័ក ព.ស. និងកាលបរិច្ឆេទសុរិយគតិ')}
+            </div>
+          </div>
+
+          {/* Subtle bottom chalk dust haze right above the wood ledge */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-0 right-0 h-5"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.06) 80%, rgba(255,255,255,0.14) 100%)',
+            }}
+          />
+        </div>
+
+        {/* Realistic wooden chalk tray with felt-bottom eraser & colorful chalk sticks */}
+        <div
+          className="chalk-tray relative mt-1.5 flex h-5 items-end justify-between rounded-b-lg px-5 sm:px-9 pb-1"
+          style={{
+            backgroundImage: `linear-gradient(180deg, rgba(255,235,205,0.22) 0%, rgba(45,18,4,0.34) 100%), url(${woodGrainBg})`,
+          }}
+        >
+          {/* Left tiny chalk dust smudge + single resting chalk */}
+          <div className="flex items-end gap-2">
+            <div className="h-1.5 w-8 rounded-full bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.45)] -rotate-1" />
+          </div>
+
+          {/* Right classic wooden chalkboard eraser + pastel chalk sticks */}
+          <div className="flex items-end gap-2.5 sm:gap-3.5">
+            <div className="h-1.5 w-9 rounded-full bg-white/95 shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
+            <div className="h-1.5 w-7 rounded-full bg-amber-200 shadow-[0_1px_2px_rgba(0,0,0,0.45)] rotate-1" />
+            <div className="h-1.5 w-8 rounded-full bg-sky-200 shadow-[0_1px_2px_rgba(0,0,0,0.45)] -rotate-1" />
+            <div className="flex flex-col items-stretch ml-2 shadow-[0_2px_4px_rgba(0,0,0,0.5)] rounded-sm overflow-hidden">
+              <div className="h-2 w-12 bg-gradient-to-b from-amber-700 to-amber-900 border-b border-amber-950/60" />
+              <div className="h-1.5 w-12 bg-slate-800" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Assembled Khmer Date Reading Strip */}
+      <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-white px-5 py-3.5 border border-slate-200/80 shadow-sm">
+        <span className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
+          កាលបរិច្ឆេទកំពុងបង្ហាញ
+        </span>
+        <p className="font-moul text-sm md:text-base text-emerald-900 leading-relaxed sm:text-right">
+          {fullSentence}
+        </p>
+      </div>
+    </section>
+  );
+}

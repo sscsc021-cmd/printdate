@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ឈុតស្លាកកាលបរិច្ឆេទលើក្តារខៀន (វិលជុំ)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Battambang', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .font-moul {
+            font-family: 'Moul', serif;
+        }
+        /* រចនាបថកាតមានទំហំប៉ុនគ្នា និងមានក្រវិល */
+        .flashcard-uniform {
+            position: relative;
+            height: 115px;
+            min-width: 145px;
+            border: 2px dashed #64748b;
+            border-radius: 14px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 0.75rem 0.75rem 0.75rem;
+            text-align: center;
+            page-break-inside: avoid;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-clip: padding-box;
+        }
+        .flashcard-uniform:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.12);
+        }
+        /* រន្ធចោះ និងក្រវិលចងកាត */
+        .ring-holes {
+            position: absolute;
+            top: 8px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 22px;
+            pointer-events: none;
+        }
+        .ring {
+            width: 14px;
+            height: 22px;
+            border: 3px solid #94a3b8;
+            border-bottom-color: #475569;
+            border-radius: 999px;
+            background: transparent;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            position: relative;
+            top: -14px;
+        }
+        .hole {
+            width: 10px;
+            height: 10px;
+            background-color: #1e293b;
+            border-radius: 50%;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+            position: absolute;
+            top: 10px;
+        }
+        .card-cut {
+            border: 2px dashed #94a3b8;
+            page-break-inside: avoid;
+        }
+        /* ក្តារខៀនអន្តរកម្ម */
+        .blackboard-container {
+            background: linear-gradient(145deg, #064e3b 0%, #022c22 100%);
+            border: 12px solid #92400e;
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.6), 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .draggable-card {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            z-index: 50;
+        }
+        .rod {
+            height: 8px;
+            background: linear-gradient(to bottom, #e2e8f0, #64748b, #cbd5e1);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .flashcard-uniform {
+                box-shadow: none;
+                border: 2px dashed #475569;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 text-slate-800">
+
+    <!-- របារបញ្ជាខាងលើ (មិនបង្ហាញពេលបោះពុម្ព) -->
+    <div class="no-print max-w-5xl mx-auto mb-6 bg-white p-4 rounded-xl shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="font-moul text-lg text-blue-900">ឈុតកាតកាលបរិច្ឆេទវិលជុំ (Flashcards)</h1>
+            <p class="text-sm text-slate-600">បោះពុម្ពលើក្រដាសរឹង កាត់តាមបន្ទាត់ដាច់ៗ ហើយប្រើមេដែក ឬខ្ទាស់បិទលើក្តារខៀន។</p>
+        </div>
+        <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg shadow flex items-center gap-2 transition shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            បោះពុម្ពទាំងអស់ (Print)
+        </button>
+    </div>
+
+    <!-- តំបន់កាតសម្រាប់បោះពុម្ព -->
+    <div class="print-area max-w-6xl mx-auto space-y-8">
+
+        <!-- ផ្នែកទី ១៖ គំរូផ្គុំបង្ហាញប្រចាំថ្ងៃ (ក្តារខៀនអន្តរកម្មដែលអាចចុច/អូសឡើងចុះបាន) -->
+        <section class="no-print bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                <div>
+                    <h2 class="font-moul text-lg text-emerald-900">📌 ក្តារខៀនសាកល្បង (ចុច ឬអូសប្តូរកាតវិលជុំ)</h2>
+                    <p class="text-sm text-slate-600">កាតទាំងអស់មានទំហំប៉ុនៗគ្នា ភ្ជាប់ដោយក្រវិលលើដងដែក។ ចុចប៊ូតុង <b>▲ ▼</b> ឬ <b>អូស</b> លើកាតដើម្បីប្តូរថ្ងៃ/ខែ!</p>
+                </div>
+            </div>
+
+            <div class="blackboard-container p-6 md:p-8 rounded-xl relative overflow-x-auto">
+                <!-- ដងដែកព្យួរកាតជួរទី ១ -->
+                <div class="relative min-w-[720px] mb-8">
+                    <div class="rod w-full mb-1"></div>
+                    <div id="interactive-row-1" class="flex flex-nowrap justify-center gap-4 items-start pt-2">
+                        <!-- បង្កើតដោយ JS -->
+                    </div>
+                </div>
+                <!-- ដងដែកព្យួរកាតជួរទី ២ -->
+                <div class="relative min-w-[720px]">
+                    <div class="rod w-full mb-1"></div>
+                    <div id="interactive-row-2" class="flex flex-nowrap justify-center gap-4 items-start pt-2">
+                        <!-- បង្កើតដោយ JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ផ្នែកទី ២៖ ថ្ងៃទាំង ៧ ក្នុងមួយសប្តាហ៍ -->
+        <section>
+            <h2 class="font-bold text-slate-700 mb-3 text-lg border-b pb-1">១. កាតថ្ងៃទាំង ៧ (ទំហំប៉ុនគ្នា - វិលជុំប្រចាំសប្តាហ៍)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 pt-3" id="days-container"></div>
+        </section>
+
+        <!-- ផ្នែកទី ៣៖ កើត / រោច និង ឆ្នាំ / ស័ក / ព.ស. / ត្រូវនឹង -->
+        <section>
+            <h2 class="font-bold text-slate-700 mb-3 text-lg border-b pb-1">២. កាតកើត/រោច, ឆ្នាំ, ស័ក, ព.ស. និងសុរិយគតិគោល</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 pt-3" id="static-cards-container"></div>
+        </section>
+
+        <!-- ផ្នែកទី ៤៖ ខែចន្ទគតិទាំង ១២ -->
+        <section class="page-break">
+            <h2 class="font-bold text-slate-700 mb-3 text-lg border-b pb-1">៣. កាតខែចន្ទគតិ (វិលជុំប្រចាំឆ្នាំ)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 pt-3" id="lunar-months-container"></div>
+        </section>
+
+        <!-- ផ្នែកទី ៥៖ ខែសុរិយគតិទាំង ១២ -->
+        <section>
+            <h2 class="font-bold text-slate-700 mb-3 text-lg border-b pb-1">៤. កាតខែសុរិយគតិ (វិលជុំប្រចាំឆ្នាំ)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 pt-3" id="solar-months-container"></div>
+        </section>
+
+        <!-- ផ្នែកទី ៦៖ លេខកើត / រោច (១ ដល់ ១៥) -->
+        <section class="page-break">
+            <h2 class="font-bold text-slate-700 mb-3 text-lg border-b pb-1">៥. កាតលេខថ្ងៃចន្ទគតិ (១ ដល់ ១៥)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-5 pt-3" id="lunar-days-container"></div>
+        </section>
+
+        <!-- ផ្នែកទី ៧៖ លេខថ្ងៃទីសុរិយគតិ (១ ដល់ ៣១) -->
+        <section class="page-break">
+            <h2 class="font-bold text-slate-700 mb-3 text-lg border-b pb-1">៦. កាតលេខថ្ងៃទីសុរិយគតិ (១ ដល់ ៣១)</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-5 pt-3" id="solar-days-container"></div>
+        </section>
+
+    </div>
+
+    <script>
+        const khmerDigits = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+        const toKhmerNum = (num) => String(num).split('').map(d => khmerDigits[d]).join('');
+
+        // អនុគមន៍បង្កើត HTML សម្រាប់រន្ធ និងក្រវិល
+        const ringMarkup = `
+            <div class="ring-holes">
+                <div class="relative flex flex-col items-center">
+                    <div class="ring"></div>
+                    <div class="hole"></div>
+                </div>
+                <div class="relative flex flex-col items-center">
+                    <div class="ring"></div>
+                    <div class="hole"></div>
+                </div>
+            </div>
+        `;
+
+        // អនុគមន៍បង្កើតកាតទំហំប៉ុនគ្នាសម្រាប់បោះពុម្ព
+        const createPrintCard = (text, colorClass, textSizeClass = 'text-xl') => `
+            <div class="flashcard-uniform ${colorClass}">
+                ${ringMarkup}
+                <span class="font-moul ${textSizeClass} leading-snug">${text}</span>
+            </div>
+        `;
+
+        // ១. ថ្ងៃទាំង ៧
+        const days = [
+            { name: 'ថ្ងៃអាទិត្យ', color: 'bg-red-100 text-red-900 border-red-400' },
+            { name: 'ថ្ងៃច័ន្ទ', color: 'bg-orange-100 text-orange-900 border-orange-400' },
+            { name: 'ថ្ងៃអង្គារ', color: 'bg-purple-100 text-purple-900 border-purple-400' },
+            { name: 'ថ្ងៃពុធ', color: 'bg-green-100 text-green-900 border-green-400' },
+            { name: 'ថ្ងៃព្រហស្បតិ៍', color: 'bg-emerald-100 text-emerald-900 border-emerald-400' },
+            { name: 'ថ្ងៃសុក្រ', color: 'bg-blue-100 text-blue-900 border-blue-400' },
+            { name: 'ថ្ងៃសៅរ៍', color: 'bg-indigo-100 text-indigo-900 border-indigo-400' }
+        ];
+        document.getElementById('days-container').innerHTML = days.map(d =>
+            createPrintCard(d.name, d.color, 'text-lg')
+        ).join('');
+
+        // ២. កាតគោល (កើត/រោច, ឆ្នាំ, ស័ក, ព.ស.)
+        const staticCards = [
+            { text: 'កើត', color: 'bg-blue-50 text-blue-900' },
+            { text: 'រោច', color: 'bg-blue-50 text-blue-900' },
+            { text: 'ឆ្នាំមមី', color: 'bg-purple-50 text-purple-900' },
+            { text: 'អដ្ឋស័ក', color: 'bg-purple-50 text-purple-900' },
+            { text: 'ព.ស. ២៥៧០', color: 'bg-amber-50 text-amber-900' },
+            { text: 'ត្រូវនឹងថ្ងៃទី', color: 'bg-red-50 text-red-900' },
+            { text: 'ឆ្នាំ២០២៦', color: 'bg-red-50 text-red-900' }
+        ];
+        document.getElementById('static-cards-container').innerHTML = staticCards.map(c =>
+            createPrintCard(c.text, c.color, 'text-lg')
+        ).join('');
+
+        // ៣. ខែចន្ទគតិ
+        const lunarMonths = ['មិគសិរ', 'បុស្ស', 'មាឃ', 'ផល្គុន', 'ចេត្រ', 'ពិសាខ', 'ជេស្ឋ', 'អាសាឍ', 'ស្រាពណ៍', 'ភទ្របទ', 'អស្សុជ', 'កត្តិក'];
+        document.getElementById('lunar-months-container').innerHTML = lunarMonths.map(m =>
+            createPrintCard('ខែ' + m, 'bg-emerald-50 text-emerald-900', 'text-lg')
+        ).join('');
+
+        // ៤. ខែសុរិយគតិ
+        const solarMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+        document.getElementById('solar-months-container').innerHTML = solarMonths.map(m =>
+            createPrintCard('ខែ' + m, 'bg-rose-50 text-rose-900', 'text-lg')
+        ).join('');
+
+        // ៥. លេខថ្ងៃចន្ទគតិ (១-១៥)
+        let lunarDaysHTML = '';
+        const lunarDaysList = [];
+        for (let i = 1; i <= 15; i++) {
+            lunarDaysList.push(toKhmerNum(i));
+            lunarDaysHTML += createPrintCard(toKhmerNum(i), 'bg-white text-blue-900', 'text-3xl');
+        }
+        document.getElementById('lunar-days-container').innerHTML = lunarDaysHTML;
+
+        // ៦. លេខថ្ងៃទីសុរិយគតិ (១-៣១)
+        let solarDaysHTML = '';
+        const solarDaysList = [];
+        for (let i = 1; i <= 31; i++) {
+            solarDaysList.push(toKhmerNum(i));
+            solarDaysHTML += createPrintCard(toKhmerNum(i), 'bg-white text-red-700', 'text-3xl');
+        }
+        document.getElementById('solar-days-container').innerHTML = solarDaysHTML;
+
+        // --- ប្រព័ន្ធក្តារខៀនអន្តរកម្ម (ចុច ឬអូសឡើងចុះដើម្បីប្តូរកាត) ---
+        const boardData = [
+            { id: 'day', row: 1, items: days.map(d => d.name), index: 6, bg: 'bg-indigo-100 text-indigo-950' },
+            { id: 'l-day', row: 1, items: lunarDaysList, index: 9, bg: 'bg-white text-blue-900' },
+            { id: 'phase', row: 1, items: ['កើត', 'រោច'], index: 0, bg: 'bg-blue-100 text-blue-900' },
+            { id: 'l-month', row: 1, items: lunarMonths.map(m => 'ខែ' + m), index: 0, bg: 'bg-emerald-100 text-emerald-900' },
+            { id: 'year-animal', row: 2, items: ['ឆ្នាំមមី', 'ឆ្នាំមមែ', 'ឆ្នាំវក'], index: 0, bg: 'bg-purple-100 text-purple-900' },
+            { id: 'sak', row: 2, items: ['អដ្ឋស័ក', 'នព្វស័ក', 'សំរឹទ្ធិស័ក'], index: 0, bg: 'bg-purple-100 text-purple-900' },
+            { id: 'be', row: 2, items: ['ព.ស. ២៥៧០', 'ព.ស. ២៥៧១'], index: 0, bg: 'bg-amber-100 text-amber-900' },
+            { id: 's-day', row: 2, items: solarDaysList.map(d => 'ទី' + d), index: 18, bg: 'bg-white text-red-800' },
+            { id: 's-month', row: 2, items: solarMonths.map(m => 'ខែ' + m), index: 11, bg: 'bg-rose-100 text-rose-900' },
+            { id: 's-year', row: 2, items: ['ឆ្នាំ២០២៦', 'ឆ្នាំ២០២៧'], index: 0, bg: 'bg-red-100 text-red-900' }
+        ];
+
+        function renderBoard() {
+            const row1 = document.getElementById('interactive-row-1');
+            const row2 = document.getElementById('interactive-row-2');
+            row1.innerHTML = '';
+            row2.innerHTML = '';
+
+            boardData.forEach(slot => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center gap-1';
+
+                const card = document.createElement('div');
+                card.className = `flashcard-uniform draggable-card border-solid border-2 border-white/60 ${slot.bg}`;
+                card.style.height = '115px';
+                card.style.width = '145px';
+                card.style.borderStyle = 'solid';
+                card.innerHTML = `
+                    ${ringMarkup}
+                    <button class="up-btn absolute top-1 right-1 text-[10px] bg-black/10 hover:bg-black/20 rounded px-1.5 py-0.5 leading-none" title="អូសទៅលើ">▲</button>
+                    <span class="font-moul text-base md:text-lg leading-snug pointer-events-none">${slot.items[slot.index]}</span>
+                    <button class="down-btn absolute bottom-1 right-1 text-[10px] bg-black/10 hover:bg-black/20 rounded px-1.5 py-0.5 leading-none" title="អូសទៅក្រោម">▼</button>
+                `;
+
+                const changeVal = (delta) => {
+                    slot.index = (slot.index + delta + slot.items.length) % slot.items.length;
+                    renderBoard();
+                };
+
+                card.querySelector('.up-btn').addEventListener('click', (e) => { e.stopPropagation(); changeVal(-1); });
+                card.querySelector('.down-btn').addEventListener('click', (e) => { e.stopPropagation(); changeVal(1); });
+
+                // គាំទ្រការអូសឡើងលើ/ចុះក្រោម (Drag / Swipe vertically)
+                let startY = 0;
+                card.addEventListener('pointerdown', (e) => {
+                    startY = e.clientY;
+                });
+                card.addEventListener('pointerup', (e) => {
+                    const diff = e.clientY - startY;
+                    if (diff < -20) changeVal(1);      // អូសឡើងលើ -> ទៅមុខ
+                    else if (diff > 20) changeVal(-1); // អូសចុះក្រោម -> ថយក្រោយ
+                });
+
+                wrapper.appendChild(card);
+                if (slot.row === 1) row1.appendChild(wrapper);
+                else row2.appendChild(wrapper);
+            });
+        }
+
+        renderBoard();
+    </script>
+</body>
+</html>

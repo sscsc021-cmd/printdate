@@ -1,0 +1,6 @@
+{
+  "name": "កាតកាលបរិច្ឆេទវិលជុំ (Khmer Calendar Studio)",
+  "description": "កម្មវិធីបង្កើតកាតកាលបរិច្ឆេទខ្មែរវិលជុំសម្រាប់ក្តារខៀន កំណត់ទំហំកាតស្មើៗគ្នា រចនាស្រស់ស្អាតសម្រាប់កូនក្មេង និងទាញយកជា PDF។",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
