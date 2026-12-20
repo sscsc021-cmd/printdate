@@ -7,6 +7,8 @@ import {
   CalendarCheck,
   Maximize2,
   Minimize2,
+  Rows2,
+  RectangleHorizontal,
 } from 'lucide-react';
 import slateBg from '../assets/images/chalkboard_slate_bg_1797694869932.jpg';
 import woodGrainBg from '../assets/images/oak_wood_grain_1797694940619.jpg';
@@ -26,11 +28,16 @@ import {
 import { computePerCardWidthMm, measureMaxTextEm } from '../utils/measureKhmerWidth';
 import { FlashcardItem } from './FlashcardItem';
 
+export type BoardLayoutMode = 'single-row' | 'two-row-split';
+
+const BOARD_LAYOUT_KEY = 'khmer_cal_board_layout_v1';
+
 interface BoardSlotConfig {
   id: string;
   row: 1 | 2;
   label: string;
   items: FlashcardData[];
+  isStatic?: boolean;
 }
 
 export type BoardIndices = Record<string, number>;
@@ -128,10 +135,22 @@ export function buildBoardSlots(
       )
   );
 
+  const matchPrefixCard: FlashcardData = withOverride(
+    {
+      id: 'bd-match',
+      section: 'static',
+      text: 'ត្រូវនឹងថ្ងៃទី',
+      palette: { bg: '#FFE4E6', text: '#9F1239', border: '#FB7185', accent: '#E11D48', softBg: '#FFF1F2' },
+      motif: 'calendar',
+    },
+    'st-match'
+  );
+
   const solarDayCards: FlashcardData[] = Array.from({ length: 31 }, (_, i) => ({
     id: `bd-sd-${i + 1}`,
     section: 'solarDays',
-    text: `ទី${toKhmerNum(i + 1)}`,
+    text: toKhmerNum(i + 1),
+    isLargeNumber: true,
     palette: { bg: '#FFF7ED', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFFBEB' },
     motif: 'solar-badge',
   }));
@@ -159,6 +178,7 @@ export function buildBoardSlots(
   );
 
   return [
+    // Row 1: Complete Khmer Lunar Date (ចន្ទគតិពេញលេញ)
     { id: 'day', row: 1, label: 'ថ្ងៃ', items: DAYS_DATA.map((d) => withOverride(d)) },
     {
       id: 'l-day',
@@ -178,10 +198,23 @@ export function buildBoardSlots(
       label: 'ខែចន្ទគតិ',
       items: lunarMonthCards.map((c, idx) => withOverride(c, `lm-${idx + 1}`)),
     },
-    { id: 'year-animal', row: 2, label: 'ឆ្នាំ', items: yearAnimalCards },
-    { id: 'sak', row: 2, label: 'ស័ក', items: sakCards },
-    { id: 'be', row: 2, label: 'ព.ស.', items: beCards },
-    { id: 's-day', row: 2, label: 'ថ្ងៃទី', items: solarDayCards },
+    { id: 'year-animal', row: 1, label: 'ឆ្នាំ', items: yearAnimalCards },
+    { id: 'sak', row: 1, label: 'ស័ក', items: sakCards },
+    { id: 'be', row: 1, label: 'ព.ស.', items: beCards },
+    // Row 2: Solar Date starting from «ត្រូវនឹងថ្ងៃទី» to Solar Year (គ.ស.)
+    {
+      id: 'match-prefix',
+      row: 2,
+      label: 'ស្លាកភ្ជាប់',
+      items: [matchPrefixCard],
+      isStatic: true,
+    },
+    {
+      id: 's-day',
+      row: 2,
+      label: 'ថ្ងៃទី',
+      items: solarDayCards.map((c, idx) => withOverride(c, `sd-${idx + 1}`)),
+    },
     {
       id: 's-month',
       row: 2,
@@ -190,6 +223,15 @@ export function buildBoardSlots(
     },
     { id: 's-year', row: 2, label: 'គ.ស.', items: solarYearCards },
   ];
+}
+
+function readBoardLayout(): BoardLayoutMode {
+  try {
+    const raw = localStorage.getItem(BOARD_LAYOUT_KEY);
+    return raw === 'single-row' ? 'single-row' : 'two-row-split';
+  } catch {
+    return 'two-row-split';
+  }
 }
 
 export function InteractiveBlackboard({
@@ -203,12 +245,21 @@ export function InteractiveBlackboard({
 }: InteractiveBlackboardProps) {
   const [showRuler, setShowRuler] = useState(false);
   const [fitMode, setFitMode] = useState(true);
+  const [layoutMode, setLayoutMode] = useState<BoardLayoutMode>(() => readBoardLayout());
   const pointerStartY = useRef<Record<string, number>>({});
 
   const boardContainerRef = useRef<HTMLDivElement>(null);
   const boardContentRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(1040);
   const [contentHeight, setContentHeight] = useState(460);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOARD_LAYOUT_KEY, layoutMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [layoutMode]);
 
   const slots = buildBoardSlots(yearSet, textOverrides);
   const row1 = slots.filter((s) => s.row === 1);
@@ -233,7 +284,7 @@ export function InteractiveBlackboard({
     return { idx, card: slot.items[idx] };
   };
 
-  const cardGapPx = 16;
+  const cardGapPx = layoutMode === 'single-row' ? 12 : 16;
   const rowNaturalWidth = (rowSlots: BoardSlotConfig[]) => {
     const sumCards = rowSlots.reduce((acc, slot) => {
       const { card } = getSlotValue(slot);
@@ -242,7 +293,10 @@ export function InteractiveBlackboard({
     return sumCards + Math.max(0, rowSlots.length - 1) * cardGapPx + 72;
   };
 
-  const naturalBoardWidth = Math.max(820, rowNaturalWidth(row1), rowNaturalWidth(row2));
+  const naturalBoardWidth =
+    layoutMode === 'single-row'
+      ? Math.max(960, rowNaturalWidth(slots))
+      : Math.max(860, rowNaturalWidth(row1), rowNaturalWidth(row2));
 
   useEffect(() => {
     const containerEl = boardContainerRef.current;
@@ -251,7 +305,7 @@ export function InteractiveBlackboard({
 
     const updateSizes = () => {
       setContainerWidth(Math.max(240, containerEl.clientWidth));
-      setContentHeight(Math.max(320, contentEl.scrollHeight));
+      setContentHeight(Math.max(240, contentEl.scrollHeight));
     };
 
     updateSizes();
@@ -259,7 +313,7 @@ export function InteractiveBlackboard({
     ro.observe(containerEl);
     ro.observe(contentEl);
     return () => ro.disconnect();
-  }, [sizing, indices, showRuler, fitMode, naturalBoardWidth]);
+  }, [sizing, indices, showRuler, fitMode, layoutMode, naturalBoardWidth]);
 
   const effectiveScale = fitMode ? Math.min(1, containerWidth / naturalBoardWidth) : 1;
   const scaledHeight = Math.ceil(contentHeight * effectiveScale);
@@ -268,7 +322,8 @@ export function InteractiveBlackboard({
       ? Math.round((containerWidth - naturalBoardWidth * effectiveScale) / 2)
       : 0;
 
-  const fullSentence = `${getSlotValue(slots[0]).card.text} ${getSlotValue(slots[1]).card.text}${getSlotValue(slots[2]).card.text} ${getSlotValue(slots[3]).card.text} ${getSlotValue(slots[4]).card.text} ${getSlotValue(slots[5]).card.text} ${getSlotValue(slots[6]).card.text} ត្រូវនឹងថ្ងៃ${getSlotValue(slots[7]).card.text} ${getSlotValue(slots[8]).card.text} ${getSlotValue(slots[9]).card.text}`;
+  const byId = (id: string) => getSlotValue(slots.find((s) => s.id === id) ?? slots[0]).card.text;
+  const fullSentence = `${byId('day')} ${byId('l-day')}${byId('phase')} ${byId('l-month')} ${byId('year-animal')} ${byId('sak')} ${byId('be')} ${byId('match-prefix')}${byId('s-day')} ${byId('s-month')} ${byId('s-year')}`;
 
   const sizeModeLabel =
     sizing.cardLengthMode === 'by-category'
@@ -310,12 +365,16 @@ export function InteractiveBlackboard({
       </div>
 
       {/* Cards hanging directly from the steel rod via realistic chrome binder rings */}
-      <div className="relative z-20 flex flex-nowrap items-start justify-center px-6 pt-3 pb-2" style={{ gap: `${cardGapPx}px` }}>
+      <div
+        className="relative z-20 flex flex-nowrap items-start justify-center px-6 pt-3 pb-2"
+        style={{ gap: `${cardGapPx}px` }}
+      >
         {rowSlots.map((slot) => {
           const { idx, card } = getSlotValue(slot);
           const cardWidthMm = getSlotCardWidthMm(slot, card);
           const cardWidthPx = Math.round(cardWidthMm * pxPerMm);
           const step = (delta: number) => {
+            if (slot.isStatic || slot.items.length <= 1) return;
             const next = (idx + delta + slot.items.length) % slot.items.length;
             onChangeIndex(slot.id, next);
           };
@@ -323,33 +382,49 @@ export function InteractiveBlackboard({
           return (
             <div key={slot.id} className="group flex flex-col items-center gap-3.5 shrink-0">
               <div
-                role="button"
-                tabIndex={0}
+                role={slot.isStatic ? undefined : 'button'}
+                tabIndex={slot.isStatic ? undefined : 0}
                 aria-label={`${slot.label}: ${card.text}`}
-                className="relative cursor-pointer touch-pan-x focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-xl transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
-                onClick={() => step(1)}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    step(1);
-                  } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    step(-1);
-                  }
-                }}
-                onPointerDown={(e) => {
-                  pointerStartY.current[slot.id] = e.clientY;
-                }}
-                onPointerUp={(e) => {
-                  const start = pointerStartY.current[slot.id];
-                  if (start === undefined) return;
-                  const diff = e.clientY - start;
-                  if (Math.abs(diff) > 22) {
-                    e.stopPropagation();
-                    step(diff < 0 ? 1 : -1);
-                  }
-                  delete pointerStartY.current[slot.id];
-                }}
+                className={`relative rounded-xl transition-transform duration-150 ${
+                  slot.isStatic
+                    ? 'cursor-default'
+                    : 'cursor-pointer touch-pan-x focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 hover:-translate-y-0.5 active:scale-[0.98]'
+                }`}
+                onClick={slot.isStatic ? undefined : () => step(1)}
+                onKeyDown={
+                  slot.isStatic
+                    ? undefined
+                    : (e) => {
+                        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+                          e.preventDefault();
+                          step(1);
+                        } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+                          e.preventDefault();
+                          step(-1);
+                        }
+                      }
+                }
+                onPointerDown={
+                  slot.isStatic
+                    ? undefined
+                    : (e) => {
+                        pointerStartY.current[slot.id] = e.clientY;
+                      }
+                }
+                onPointerUp={
+                  slot.isStatic
+                    ? undefined
+                    : (e) => {
+                        const start = pointerStartY.current[slot.id];
+                        if (start === undefined) return;
+                        const diff = e.clientY - start;
+                        if (Math.abs(diff) > 22) {
+                          e.stopPropagation();
+                          step(diff < 0 ? 1 : -1);
+                        }
+                        delete pointerStartY.current[slot.id];
+                      }
+                }
               >
                 <FlashcardItem
                   key={`${slot.id}-${idx}`}
@@ -361,38 +436,50 @@ export function InteractiveBlackboard({
                   heightOverride={`${previewCardH}px`}
                   boardPxPerMm={pxPerMm}
                   showRulerOverlay={showRuler}
-                  stackDepth={slot.items.length >= 3 ? 2 : 1}
+                  stackDepth={slot.isStatic ? 0 : slot.items.length >= 3 ? 2 : 1}
                 />
               </div>
 
-              {/* Tactile understated flip stepper below each hanging deck */}
-              <div
-                className={`flex items-center gap-1 rounded-lg bg-black/30 px-1.5 py-0.5 border border-white/10 backdrop-blur-[2px] ${
-                  showRuler ? 'mt-4' : ''
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => step(-1)}
-                  className="flex h-6 w-6 items-center justify-center rounded text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
-                  title={`ថយក្រោយ (${slot.label})`}
-                  aria-label={`ថយក្រោយ ${slot.label}`}
+              {/* Tactile understated flip stepper below each hanging deck (or calm static label) */}
+              {slot.isStatic ? (
+                <div
+                  className={`flex h-[30px] items-center justify-center rounded-lg bg-black/20 px-3 border border-white/10 ${
+                    showRuler ? 'mt-4' : ''
+                  }`}
                 >
-                  <ChevronUp className="h-3.5 w-3.5" />
-                </button>
-                <span className="min-w-[44px] text-center text-[11px] font-medium text-emerald-100 whitespace-nowrap">
-                  {slot.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  className="flex h-6 w-6 items-center justify-center rounded text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
-                  title={`ទៅមុខ (${slot.label})`}
-                  aria-label={`ទៅមុខ ${slot.label}`}
+                  <span className="text-[11px] font-medium text-emerald-100/80 whitespace-nowrap">
+                    {slot.label}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  className={`flex items-center gap-1 rounded-lg bg-black/30 px-1.5 py-0.5 border border-white/10 backdrop-blur-[2px] ${
+                    showRuler ? 'mt-4' : ''
+                  }`}
                 >
-                  <ChevronDown className="h-3.5 w-3.5" />
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    className="flex h-6 w-6 items-center justify-center rounded text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
+                    title={`ថយក្រោយ (${slot.label})`}
+                    aria-label={`ថយក្រោយ ${slot.label}`}
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="min-w-[44px] text-center text-[11px] font-medium text-emerald-100 whitespace-nowrap">
+                    {slot.label}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    className="flex h-6 w-6 items-center justify-center rounded text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
+                    title={`ទៅមុខ (${slot.label})`}
+                    aria-label={`ទៅមុខ ${slot.label}`}
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
@@ -403,7 +490,7 @@ export function InteractiveBlackboard({
   return (
     <section aria-label="ក្តារខៀនអន្តរកម្ម" className="w-full">
       {/* Compact toolbar directly above blackboard */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="font-moul text-base md:text-lg text-slate-800">
             ក្តារខៀនសាកល្បងវិលជុំ
@@ -414,6 +501,42 @@ export function InteractiveBlackboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* 2-Option Blackboard Row Layout Switcher */}
+          <div
+            role="radiogroup"
+            aria-label="ជម្រើសរៀបជួរក្តារខៀន"
+            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={layoutMode === 'single-row'}
+              onClick={() => setLayoutMode('single-row')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                layoutMode === 'single-row'
+                  ? 'bg-white text-emerald-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <RectangleHorizontal className="h-3.5 w-3.5" />
+              ១ ជួរ
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={layoutMode === 'two-row-split'}
+              onClick={() => setLayoutMode('two-row-split')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                layoutMode === 'two-row-split'
+                  ? 'bg-white text-emerald-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Rows2 className="h-3.5 w-3.5" />
+              ២ ជួរ (ចន្ទគតិ/សុរិយគតិ)
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setFitMode((v) => !v)}
@@ -485,8 +608,14 @@ export function InteractiveBlackboard({
                 margin: fitMode ? 0 : '0 auto',
               }}
             >
-              {renderRow(row1, 'ជួរទី ១ · ថ្ងៃ និងកាលបរិច្ឆេទចន្ទគតិ')}
-              {renderRow(row2, 'ជួរទី ២ · ឆ្នាំ ស័ក ព.ស. និងកាលបរិច្ឆេទសុរិយគតិ')}
+              {layoutMode === 'single-row' ? (
+                renderRow(slots, 'កាលបរិច្ឆេទពេញមួយជួរ · ថ្ងៃ ចន្ទគតិ និងសុរិយគតិ')
+              ) : (
+                <>
+                  {renderRow(row1, 'ជួរលើ · កាលបរិច្ឆេទចន្ទគតិ (ថ្ងៃ ដល់ ព.ស.)')}
+                  {renderRow(row2, 'ជួរក្រោម · កាលបរិច្ឆេទសុរិយគតិ (ត្រូវនឹងថ្ងៃទី ដល់ គ.ស.)')}
+                </>
+              )}
             </div>
           </div>
 
