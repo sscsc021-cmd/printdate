@@ -34,7 +34,11 @@ import { PrintPreviewModal } from './components/PrintPreviewModal';
 import { SpellingReviewModal } from './components/SpellingReviewModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { exportSheetsToPdf } from './utils/pdfExporter';
+import {
+  PDF_QUALITY_OPTIONS,
+  exportSheetsToPdf,
+  type PdfQualityMode,
+} from './utils/pdfExporter';
 import { scanAllCardsSpelling } from './utils/khmerSpellCheck';
 import {
   computeAutoCardSize,
@@ -50,6 +54,7 @@ const STORAGE_KEYS = {
   customCards: 'khmer_cal_custom_v1',
   overrides: 'khmer_cal_overrides_v1',
   board: 'khmer_cal_board_v2',
+  pdfQuality: 'khmer_cal_pdf_quality_v1',
 };
 
 const DEFAULT_BOARD_INDICES: BoardIndices = {
@@ -114,6 +119,15 @@ export default function App() {
   const [showCustomizer, setShowCustomizer] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [showSpellingModal, setShowSpellingModal] = useState(false);
+  const [pdfQuality, setPdfQuality] = useState<PdfQualityMode>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.pdfQuality);
+      if (saved === 'fast' || saved === 'hd' || saved === 'ultra') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'hd';
+  });
   const [fontsLoadedTick, setFontsLoadedTick] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<{ current: number; total: number } | null>(
@@ -204,6 +218,14 @@ export default function App() {
       // ignore
     }
   }, [boardIndices]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.pdfQuality, pdfQuality);
+    } catch {
+      // ignore
+    }
+  }, [pdfQuality]);
 
   // Dynamically sync @page size for native browser print
   useEffect(() => {
@@ -496,18 +518,20 @@ export default function App() {
           ? `fit-${effectiveSizing.fontSizeMm}mm`
           : `${effectiveSizing.widthMm}x${effectiveSizing.heightMm}mm`;
       const fileName = `khmer-calendar-cards-${sizeTag}.pdf`;
-      await exportSheetsToPdf({
+      const { fileSizeKb, durationMs } = await exportSheetsToPdf({
         pageElements: els,
         paperFormat: effectiveSizing.paper,
         fileName,
+        quality: pdfQuality,
+        fontFamily: effectiveSizing.fontFamily,
         onProgress: (current, total) => setExportProgress({ current, total }),
       });
+      const sizeText =
+        fileSizeKb >= 1024 ? `${(fileSizeKb / 1024).toFixed(1)} MB` : `${fileSizeKb} KB`;
+      const secText = (durationMs / 1000).toFixed(1);
       setToast({
         kind: 'success',
-        message:
-          effectiveSizing.cardLengthMode === 'uniform'
-            ? `ទាញយក PDF បានជោគជ័យ (${toKhmerNum(els.length)} ទំព័រ, ទំហំ ${effectiveSizing.widthMm}×${effectiveSizing.heightMm}mm)!`
-            : `ទាញយក PDF បានជោគជ័យ (${toKhmerNum(els.length)} ទំព័រ, អក្សរ ${effectiveSizing.fontSizeMm}mm)!`,
+        message: `ទាញយក PDF រួចរាល់ (${toKhmerNum(els.length)} ទំព័រ · ${sizeText} · ${secText}វិនាទី)!`,
       });
     } catch (err) {
       console.error('PDF export error:', err);
@@ -743,6 +767,32 @@ export default function App() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div
+                role="radiogroup"
+                aria-label="គុណភាពឯកសារ PDF"
+                className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1"
+              >
+                {PDF_QUALITY_OPTIONS.map((opt) => {
+                  const active = pdfQuality === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setPdfQuality(opt.id)}
+                      title={opt.label}
+                      className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-white text-emerald-800 shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {opt.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
               <button
                 type="button"
                 onClick={() => setShowPreviewModal(true)}
@@ -817,6 +867,8 @@ export default function App() {
         isExporting={isExporting}
         exportProgress={exportProgress}
         onOpenSpelling={() => setShowSpellingModal(true)}
+        pdfQuality={pdfQuality}
+        onChangePdfQuality={setPdfQuality}
         onDownloadPdf={handleDownloadPdf}
         onPrint={() => window.print()}
       />

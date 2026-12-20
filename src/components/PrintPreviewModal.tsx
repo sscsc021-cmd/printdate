@@ -20,6 +20,7 @@ import {
   type SizingSettings,
 } from '../data/calendarData';
 import { SheetPageView } from './PrintSheetPreview';
+import { PDF_QUALITY_OPTIONS, type PdfQualityMode } from '../utils/pdfExporter';
 
 const PX_PER_MM = 96 / 25.4;
 
@@ -34,6 +35,8 @@ interface PrintPreviewModalProps {
   isExporting: boolean;
   exportProgress: { current: number; total: number } | null;
   onOpenSpelling: () => void;
+  pdfQuality: PdfQualityMode;
+  onChangePdfQuality: (mode: PdfQualityMode) => void;
   onDownloadPdf: () => void;
   onPrint: () => void;
 }
@@ -49,6 +52,8 @@ export function PrintPreviewModal({
   isExporting,
   exportProgress,
   onOpenSpelling,
+  pdfQuality,
+  onChangePdfQuality,
   onDownloadPdf,
   onPrint,
 }: PrintPreviewModalProps) {
@@ -191,6 +196,32 @@ export function PrintPreviewModal({
             <Printer className="h-4 w-4" />
             <span>បោះពុម្ព</span>
           </button>
+          <div
+            role="radiogroup"
+            aria-label="គុណភាពឯកសារ PDF"
+            className="hidden lg:inline-flex items-center rounded-lg border border-slate-700 bg-slate-800 p-0.5"
+          >
+            {PDF_QUALITY_OPTIONS.map((opt) => {
+              const active = pdfQuality === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => onChangePdfQuality(opt.id)}
+                  title={opt.label}
+                  className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-sky-600 text-white shadow-sm'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {opt.shortLabel}
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
             onClick={onDownloadPdf}
