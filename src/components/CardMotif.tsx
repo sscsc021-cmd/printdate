@@ -4,7 +4,7 @@ import type { MotifType } from '../data/calendarData';
 interface CardMotifProps {
   type: MotifType;
   color: string;
-  size?: number;
+  size?: number | string;
   className?: string;
 }
 
@@ -619,6 +619,196 @@ export function CardMotif({ type, color, size = 28, className = '' }: CardMotifP
           <ellipse cx="18" cy="22.6" rx="5.2" ry="3.4" fill="#F472B6" stroke="#9D174D" strokeWidth="1.15" />
           <ellipse cx="16.2" cy="22.6" rx="1" ry="1.4" fill="#831843" />
           <ellipse cx="19.8" cy="22.6" rx="1" ry="1.4" fill="#831843" />
+        </svg>
+      );
+
+    /* --- Authentic Cambodian Lunar & Solar Month Seasonal/Cultural Icons --- */
+    case 'month-rice':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M18 32c0-10-3-18-8-24M18 32c0-10 3-18 8-24M18 32V6" stroke="#15803D" strokeWidth="1.9" strokeLinecap="round" />
+          <ellipse cx="18" cy="9" rx="2.4" ry="4" fill="#FACC15" stroke="#B45309" strokeWidth="0.9" />
+          <ellipse cx="13" cy="14" rx="2.2" ry="3.8" transform="rotate(-28 13 14)" fill="#FDE047" stroke="#B45309" strokeWidth="0.9" />
+          <ellipse cx="23" cy="14" rx="2.2" ry="3.8" transform="rotate(28 23 14)" fill="#FDE047" stroke="#B45309" strokeWidth="0.9" />
+          <ellipse cx="12" cy="20" rx="2.1" ry="3.6" transform="rotate(-38 12 20)" fill="#F59E0B" stroke="#92400E" strokeWidth="0.9" />
+          <ellipse cx="24" cy="20" rx="2.1" ry="3.6" transform="rotate(38 24 20)" fill="#F59E0B" stroke="#92400E" strokeWidth="0.9" />
+          <rect x="14.5" y="25.5" width="7" height="3.2" rx="1.4" fill="#EF4444" stroke="#991B1B" strokeWidth="0.9" />
+        </svg>
+      );
+
+    case 'month-breeze':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <radialGradient id={`${id}-mb-sun`} cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stopColor="#FEF08A" />
+              <stop offset="100%" stopColor="#F59E0B" />
+            </radialGradient>
+          </defs>
+          <circle cx="22.5" cy="12" r="6.8" fill={`url(#${id}-mb-sun)`} stroke="#B45309" strokeWidth="1" />
+          <path d="M5 17.5h15.5a3.2 3.2 0 1 0-3.2-3.2" stroke="#0EA5E9" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M4.5 22.8h22.5a3 3 0 1 1-3 3" stroke="#0284C7" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M9 28h10" stroke="#38BDF8" strokeWidth="2.3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'month-lantern':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <radialGradient id={`${id}-ml-glow`} cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stopColor="#FEF08A" />
+              <stop offset="65%" stopColor="#FB923C" />
+              <stop offset="100%" stopColor="#DC2626" />
+            </radialGradient>
+          </defs>
+          <path d="M18 3.5v4.5M18 27v5.5" stroke="#92400E" strokeWidth="2" strokeLinecap="round" />
+          <rect x="13" y="6.8" width="10" height="3" rx="1.2" fill="#F59E0B" stroke="#78350F" strokeWidth="1" />
+          <ellipse cx="18" cy="18" rx="9.4" ry="8.8" fill={`url(#${id}-ml-glow)`} stroke="#9A3412" strokeWidth="1.2" />
+          <ellipse cx="18" cy="18" rx="4.2" ry="8.6" stroke="#FEF08A" strokeWidth="1" strokeOpacity="0.7" />
+          <rect x="13" y="26.2" width="10" height="2.8" rx="1.1" fill="#F59E0B" stroke="#78350F" strokeWidth="1" />
+        </svg>
+      );
+
+    case 'month-blossom':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M8 29c5-6 12-10 20-12" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="15" cy="14" r="4.2" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1" />
+          <circle cx="20.4" cy="17.8" r="4.2" fill="#FDE047" stroke="#CA8A04" strokeWidth="1" />
+          <circle cx="18.2" cy="24" r="4.2" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1" />
+          <circle cx="11.8" cy="24" r="4.2" fill="#FDE047" stroke="#CA8A04" strokeWidth="1" />
+          <circle cx="9.6" cy="17.8" r="4.2" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1" />
+          <circle cx="15" cy="19.5" r="3.4" fill="#F97316" stroke="#9A3412" strokeWidth="0.9" />
+          <circle cx="27" cy="10.5" r="3.2" fill="#FDE047" stroke="#CA8A04" strokeWidth="0.9" />
+          <circle cx="27" cy="10.5" r="1.2" fill="#EA580C" />
+        </svg>
+      );
+
+    case 'month-newyear':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M18 3v6M18 27v6M3 18h6M27 18h6M7.4 7.4l4.2 4.2M24.4 24.4l4.2 4.2M28.6 7.4l-4.2 4.2M11.6 24.4l-4.2 4.2" stroke="#F59E0B" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M18 8.5l2.8 6.7 7.2.6-5.5 4.7 1.7 7-6.2-3.8-6.2 3.8 1.7-7-5.5-4.7 7.2-.6L18 8.5Z" fill="#FACC15" stroke="#B45309" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="18" cy="18.2" r="3" fill="#EF4444" stroke="#991B1B" strokeWidth="0.9" />
+        </svg>
+      );
+
+    case 'month-sprout':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="18" cy="29.2" rx="10.5" ry="3.2" fill="#92400E" stroke="#451A03" strokeWidth="1" />
+          <path d="M18 29V15.5" stroke="#15803D" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M18 19.5c-5.8-1-9.6-4.8-9.6-10.2 5.4 0 9.6 3.6 9.6 10.2Z" fill="#4ADE80" stroke="#166534" strokeWidth="1.15" strokeLinejoin="round" />
+          <path d="M18 17c5.6-.8 9.6-4.6 9.6-9.8-5.2 0-9.6 3.4-9.6 9.8Z" fill="#22C55E" stroke="#166534" strokeWidth="1.15" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'month-candle':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M18 4c3.4 4.2 4.6 6.8 4.6 8.8a4.6 4.6 0 0 1-9.2 0c0-2 1.2-4.6 4.6-8.8Z" fill="#FB923C" stroke="#C2410C" strokeWidth="1.1" />
+          <path d="M18 7.8c1.6 2 2.2 3.4 2.2 4.6a2.2 2.2 0 0 1-4.4 0c0-1.2.6-2.6 2.2-4.6Z" fill="#FEF08A" />
+          <rect x="12" y="17.8" width="12" height="13.2" rx="2.5" fill="#FDE68A" stroke="#B45309" strokeWidth="1.2" />
+          <ellipse cx="18" cy="18.2" rx="6" ry="1.8" fill="#FEF9C3" stroke="#CA8A04" strokeWidth="0.9" />
+          <ellipse cx="18" cy="31" rx="9" ry="2.4" fill="#F59E0B" stroke="#78350F" strokeWidth="1" />
+        </svg>
+      );
+
+    case 'month-offering':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M10 19.5c0-5 3.6-8.6 8-8.6s8 3.6 8 8.6" fill="#F472B6" stroke="#9D174D" strokeWidth="1.2" />
+          <path d="M18 6.5l2.8 7h-5.6L18 6.5Z" fill="#FACC15" stroke="#B45309" strokeWidth="1" strokeLinejoin="round" />
+          <path d="M5.5 19.5h25L26 28.2a3 3 0 0 1-2.8 2H12.8a3 3 0 0 1-2.8-2L5.5 19.5Z" fill="#F59E0B" stroke="#78350F" strokeWidth="1.25" strokeLinejoin="round" />
+          <path d="M8.5 23.2h19" stroke="#FEF08A" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'month-boat':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M5 20.5c4.5 2.5 21.5 2.5 26 0l-2-5.5c-5.5 2.2-16.5 2.2-22 0l-2 5.5Z" fill="#EF4444" stroke="#7F1D1D" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M29 15l3.5-6.5c-.2 3-.2 6 0 8.5L29 15Z" fill="#FACC15" stroke="#B45309" strokeWidth="1" strokeLinejoin="round" />
+          <path d="M12 16v-4.5M18 16v-5.5M24 16v-4.5" stroke="#FEF08A" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M3.5 25.5c3.5-2.2 6.5-2.2 9.5 0s6 2.2 9.5 0 6-2.2 10 0" stroke="#0284C7" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M5.5 30c3-1.8 5.5-1.8 8.5 0s5.5 1.8 8.5 0 5.5-1.8 8.5 0" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'month-loypratip':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M18 5c2.2 2.8 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4.8-3.2 3-6Z" fill="#FEF08A" stroke="#EA580C" strokeWidth="1" />
+          <path d="M18 12.5c2.8 2.8 4 6 4 9.2H14c0-3.2 1.2-6.4 4-9.2Z" fill="#F472B6" stroke="#9D174D" strokeWidth="1.05" strokeLinejoin="round" />
+          <path d="M13.5 21.8c-4.5-.8-7-4-7.2-8 3.8 1 6 3.8 7.2 8ZM22.5 21.8c4.5-.8 7-4 7.2-8-3.8 1-6 3.8-7.2 8Z" fill="#FBCFE8" stroke="#9D174D" strokeWidth="1.05" strokeLinejoin="round" />
+          <path d="M5 23.2h26l-3.5 4.2H8.5L5 23.2Z" fill="#22C55E" stroke="#166534" strokeWidth="1.15" strokeLinejoin="round" />
+          <path d="M4.5 30c3.5-1.6 6.5-1.6 9.5 0s6.5 1.6 9.5 0 5-1.4 8 0" stroke="#0EA5E9" strokeWidth="2.1" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'month-heart':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <radialGradient id={`${id}-mh-fill`} cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#FDA4AF" />
+              <stop offset="55%" stopColor="#F43F5E" />
+              <stop offset="100%" stopColor="#BE123C" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M18 30.2S5.5 22.8 5.5 13.8a7.1 7.1 0 0 1 12.5-4.6 7.1 7.1 0 0 1 12.5 4.6c0 9-12.5 16.4-12.5 16.4Z"
+            fill={`url(#${id}-mh-fill)`}
+            stroke="#881337"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <ellipse cx="12.5" cy="11.8" rx="2.6" ry="1.3" fill="#FFFFFF" fillOpacity="0.6" transform="rotate(-28 12.5 11.8)" />
+        </svg>
+      );
+
+    case 'month-songkran':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M18 5c2.2 2.4 7.5 8.8 7.5 13.8a7.5 7.5 0 0 1-15 0C10.5 13.8 15.8 7.4 18 5Z" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.25" />
+          <ellipse cx="15" cy="17.5" rx="2" ry="3.8" fill="#FFFFFF" fillOpacity="0.55" transform="rotate(-12 15 17.5)" />
+          <circle cx="28" cy="10.5" r="4" fill="#FACC15" stroke="#B45309" strokeWidth="1" />
+          <path d="M7 27.2c3-1.8 6-1.8 9 0s6 1.8 9 0 3.5-1.4 5 0" stroke="#0284C7" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'month-rainbow':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path d="M5 24.5a13 13 0 0 1 26 0" stroke="#EF4444" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M8.5 24.5a9.5 9.5 0 0 1 19 0" stroke="#FACC15" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M12 24.5a6 6 0 0 1 12 0" stroke="#22C55E" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M15.2 24.5a2.8 2.8 0 0 1 5.6 0" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="6.5" cy="25.8" r="3.4" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1" />
+          <circle cx="10.2" cy="26.5" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1" />
+          <circle cx="25.8" cy="26.5" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1" />
+          <circle cx="29.5" cy="25.8" r="3.4" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1" />
+        </svg>
+      );
+
+    case 'month-snowflake':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M18 4v28M6 11l24 14M30 11L6 25"
+            stroke="#0284C7"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M14.5 7.5L18 11l3.5-3.5M14.5 28.5L18 25l3.5 3.5M7 16l4-1-1-4M29 20l-4 1 1 4M26 11l1 4 4-1M10 25l-1-4-4 1"
+            stroke="#38BDF8"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="18" cy="18" r="3.2" fill="#E0F2FE" stroke="#0369A1" strokeWidth="1.2" />
         </svg>
       );
   }

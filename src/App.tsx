@@ -14,6 +14,7 @@ import {
   DEFAULT_ENABLED_SECTIONS,
   DEFAULT_SIZING,
   DEFAULT_YEAR_SET,
+  FONT_OPTIONS,
   KHMER_ANIMAL_YEARS,
   KHMER_SAKS,
   PAPER_FORMATS,
@@ -43,7 +44,7 @@ import {
 } from './utils/measureKhmerWidth';
 
 const STORAGE_KEYS = {
-  sizing: 'khmer_cal_sizing_v5',
+  sizing: 'khmer_cal_sizing_v6',
   enabled: 'khmer_cal_enabled_v2',
   yearSet: 'khmer_cal_years_v1',
   customCards: 'khmer_cal_custom_v1',
@@ -122,7 +123,7 @@ export default function App() {
 
   const pageRefs = useRef<(HTMLElement | null)[]>([]);
 
-  // Re-measure card widths once Google Font 'Moul' finishes loading
+  // Re-measure card widths once initial Google Fonts finish loading
   useEffect(() => {
     let active = true;
     if (document.fonts && document.fonts.ready) {
@@ -134,6 +135,26 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  // Explicitly load the newly selected Khmer font so width metrics match immediately
+  useEffect(() => {
+    let active = true;
+    const fontMeta = FONT_OPTIONS.find((f) => f.id === sizing.fontFamily);
+    if (fontMeta && document.fonts && typeof document.fonts.load === 'function') {
+      const primaryFamily = fontMeta.cssFamily.split(',')[0].trim();
+      document.fonts
+        .load(`400 28px ${primaryFamily}`)
+        .then(() => {
+          if (active) setFontsLoadedTick((t) => t + 1);
+        })
+        .catch(() => {
+          // ignore font loading errors gracefully
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [sizing.fontFamily]);
 
   // Persist user studio settings locally
   useEffect(() => {
@@ -253,7 +274,7 @@ export default function App() {
       allCards[secId].forEach((c) => textsToMeasure.push(c.text));
     });
 
-    const maxEm = measureMaxTextEm(textsToMeasure);
+    const maxEm = measureMaxTextEm(textsToMeasure, sizing.fontFamily);
     const auto = computeAutoCardSize(
       sizing.fontSizeMm,
       maxEm,
@@ -266,7 +287,7 @@ export default function App() {
       widthMm: auto.widthMm,
       heightMm: auto.heightMm,
     };
-    // fontsLoadedTick triggers accurate re-measurement once Moul loads
+    // fontsLoadedTick triggers accurate re-measurement once selected font loads
   }, [sizing, allCards, enabledSections, yearSet, fontsLoadedTick]);
 
   // Compute uniform width per ringGroup category using the longest card in each complete cycle
@@ -289,7 +310,7 @@ export default function App() {
     );
 
     Object.entries(groups).forEach(([groupKey, texts]) => {
-      const maxEm = measureMaxTextEm(texts);
+      const maxEm = measureMaxTextEm(texts, effectiveSizing.fontFamily);
       widths[groupKey] = Math.min(
         maxAllowedMm,
         Math.max(minWidthMm, Math.ceil(effectiveSizing.fontSizeMm * maxEm + 13))
@@ -298,7 +319,14 @@ export default function App() {
 
     return widths;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allCards, yearSet, effectiveSizing.fontSizeMm, effectiveSizing.paper, fontsLoadedTick]);
+  }, [
+    allCards,
+    yearSet,
+    effectiveSizing.fontSizeMm,
+    effectiveSizing.fontFamily,
+    effectiveSizing.paper,
+    fontsLoadedTick,
+  ]);
 
   const resolveCardWidthMm = useMemo(() => {
     return (card: FlashcardData) => {
@@ -306,19 +334,30 @@ export default function App() {
         return effectiveSizing.widthMm;
       }
       if (effectiveSizing.cardLengthMode === 'per-card') {
-        return computePerCardWidthMm(card.text, effectiveSizing.fontSizeMm, effectiveSizing.paper);
+        return computePerCardWidthMm(
+          card.text,
+          effectiveSizing.fontSizeMm,
+          effectiveSizing.paper,
+          effectiveSizing.fontFamily
+        );
       }
       // 'by-category': exact same width as the longest text in this card's ringGroup
       const g = card.ringGroup ?? card.section;
       return (
         categoryWidthsMm[g] ??
-        computePerCardWidthMm(card.text, effectiveSizing.fontSizeMm, effectiveSizing.paper)
+        computePerCardWidthMm(
+          card.text,
+          effectiveSizing.fontSizeMm,
+          effectiveSizing.paper,
+          effectiveSizing.fontFamily
+        )
       );
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     effectiveSizing.cardLengthMode,
     effectiveSizing.fontSizeMm,
+    effectiveSizing.fontFamily,
     effectiveSizing.paper,
     effectiveSizing.widthMm,
     categoryWidthsMm,

@@ -17,9 +17,12 @@ import {
   KHMER_ANIMAL_YEARS,
   KHMER_SAKS,
   LUNAR_MONTHS_LIST,
+  LUNAR_MONTH_MOTIFS,
   SOLAR_MONTHS_LIST,
+  SOLAR_MONTH_MOTIFS,
   ZODIAC_MOTIFS,
   generateYearSeries,
+  getCardFontCss,
   toKhmerNum,
   type EditableYearSet,
   type FlashcardData,
@@ -66,7 +69,7 @@ export function buildBoardSlots(
     section: 'lunarDays',
     text: toKhmerNum(i + 1),
     isLargeNumber: true,
-    palette: { bg: '#EFF6FF', text: '#1E3A8A', border: '#60A5FA', accent: '#2563EB', softBg: '#FFFFFF' },
+    palette: { bg: '#E0F2FE', text: '#075985', border: '#38BDF8', accent: '#0284C7', softBg: '#F0F9FF' },
     motif: 'lunar-badge',
   }));
 
@@ -75,7 +78,7 @@ export function buildBoardSlots(
       id: 'bd-ph-1',
       section: 'static',
       text: 'កើត',
-      palette: { bg: '#E0F2FE', text: '#075985', border: '#38BDF8', accent: '#0284C7', softBg: '#F0F9FF' },
+      palette: { bg: '#CFFAFE', text: '#155E75', border: '#22D3EE', accent: '#0891B2', softBg: '#ECFEFF' },
       motif: 'waxing',
     },
     {
@@ -91,8 +94,8 @@ export function buildBoardSlots(
     id: `bd-lm-${idx + 1}`,
     section: 'lunarMonths',
     text: `ខែ${m}`,
-    palette: { bg: '#DCFCE7', text: '#065F46', border: '#34D399', accent: '#059669', softBg: '#ECFDF5' },
-    motif: 'moon',
+    palette: { bg: '#CCFBF1', text: '#115E59', border: '#14B8A6', accent: '#0D9488', softBg: '#F0FDFA' },
+    motif: LUNAR_MONTH_MOTIFS[idx] ?? 'moon',
   }));
 
   const yearAnimalCards: FlashcardData[] = KHMER_ANIMAL_YEARS.map((text, idx) =>
@@ -101,7 +104,7 @@ export function buildBoardSlots(
         id: `bd-ya-${idx}`,
         section: 'animalYears',
         text,
-        palette: { bg: '#F3E8FF', text: '#581C87', border: '#C084FC', accent: '#9333EA', softBg: '#FAF5FF' },
+        palette: { bg: '#F3E8FF', text: '#581C87', border: '#A855F7', accent: '#9333EA', softBg: '#FAF5FF' },
         motif: ZODIAC_MOTIFS[idx] ?? 'star',
       },
       `ay-${idx + 1}`
@@ -114,7 +117,7 @@ export function buildBoardSlots(
         id: `bd-sak-${idx}`,
         section: 'saks',
         text,
-        palette: { bg: '#EDE9FE', text: '#4C1D95', border: '#A78BFA', accent: '#7C3AED', softBg: '#F5F3FF' },
+        palette: { bg: '#FAE8FF', text: '#86198F', border: '#E879F9', accent: '#C026D3', softBg: '#FDF4FF' },
         motif: 'sak',
       },
       `sak-${idx + 1}`
@@ -128,7 +131,7 @@ export function buildBoardSlots(
           id: `bd-be-${idx}`,
           section: 'buddhistYears',
           text,
-          palette: { bg: '#FEF3C7', text: '#92400E', border: '#FBBF24', accent: '#D97706', softBg: '#FFFBEB' },
+          palette: { bg: '#FEF3C7', text: '#92400E', border: '#F59E0B', accent: '#D97706', softBg: '#FFFBEB' },
           motif: 'lotus',
         },
         `be-${idx + 1}`
@@ -151,7 +154,7 @@ export function buildBoardSlots(
     section: 'solarDays',
     text: toKhmerNum(i + 1),
     isLargeNumber: true,
-    palette: { bg: '#FFF7ED', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFFBEB' },
+    palette: { bg: '#FFEDD5', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFF7ED' },
     motif: 'solar-badge',
   }));
 
@@ -159,8 +162,8 @@ export function buildBoardSlots(
     id: `bd-sm-${idx + 1}`,
     section: 'solarMonths',
     text: `ខែ${m}`,
-    palette: { bg: '#FFE4E6', text: '#9F1239', border: '#FB7185', accent: '#E11D48', softBg: '#FFF1F2' },
-    motif: 'sun',
+    palette: { bg: '#ECFCCB', text: '#3F6212', border: '#84CC16', accent: '#65A30D', softBg: '#F7FEE7' },
+    motif: SOLAR_MONTH_MOTIFS[idx] ?? 'sun',
   }));
 
   const solarYearCards: FlashcardData[] = generateYearSeries(yearSet.solarYear, 'ឆ្នាំ', 2026, 10).map(
@@ -170,7 +173,7 @@ export function buildBoardSlots(
           id: `bd-sy-${idx}`,
           section: 'solarYears',
           text,
-          palette: { bg: '#FEE2E2', text: '#991B1B', border: '#F87171', accent: '#DC2626', softBg: '#FEF2F2' },
+          palette: { bg: '#DBEAFE', text: '#1E40AF', border: '#3B82F6', accent: '#2563EB', softBg: '#EFF6FF' },
           motif: 'globe',
         },
         `sy-${idx + 1}`
@@ -267,14 +270,17 @@ export function InteractiveBlackboard({
 
   // One shared px-per-mm scale across the entire blackboard so height AND font size remain dead-level equal
   const pxPerMm = 1.62;
-  const previewCardH = Math.round(Math.min(176, Math.max(118, sizing.heightMm * pxPerMm)));
+  const previewCardH = Math.round(Math.min(188, Math.max(128, sizing.heightMm * pxPerMm)));
 
   const getSlotCardWidthMm = (slot: BoardSlotConfig, card: FlashcardData): number => {
     if (sizing.cardLengthMode === 'uniform') return sizing.widthMm;
     if (sizing.cardLengthMode === 'per-card') {
-      return computePerCardWidthMm(card.text, sizing.fontSizeMm, sizing.paper);
+      return computePerCardWidthMm(card.text, sizing.fontSizeMm, sizing.paper, sizing.fontFamily);
     }
-    const maxEm = measureMaxTextEm(slot.items.map((item) => item.text));
+    const maxEm = measureMaxTextEm(
+      slot.items.map((item) => item.text),
+      sizing.fontFamily
+    );
     const minWidthMm = Math.max(34, Math.ceil(sizing.fontSizeMm * 3.1));
     return Math.max(minWidthMm, Math.ceil(sizing.fontSizeMm * maxEm + 13));
   };
@@ -290,7 +296,7 @@ export function InteractiveBlackboard({
       const { card } = getSlotValue(slot);
       return acc + Math.round(getSlotCardWidthMm(slot, card) * pxPerMm);
     }, 0);
-    return sumCards + Math.max(0, rowSlots.length - 1) * cardGapPx + 72;
+    return sumCards + Math.max(0, rowSlots.length - 1) * cardGapPx + 120;
   };
 
   const naturalBoardWidth =
@@ -366,7 +372,7 @@ export function InteractiveBlackboard({
 
       {/* Cards hanging directly from the steel rod via realistic chrome binder rings */}
       <div
-        className="relative z-20 flex flex-nowrap items-start justify-center px-6 pt-3 pb-2"
+        className="relative z-20 flex flex-nowrap items-start justify-center px-10 pt-3 pb-2"
         style={{ gap: `${cardGapPx}px` }}
       >
         {rowSlots.map((slot) => {
@@ -660,7 +666,10 @@ export function InteractiveBlackboard({
         <span className="text-xs font-bold text-slate-500 whitespace-nowrap shrink-0">
           កាលបរិច្ឆេទកំពុងបង្ហាញ
         </span>
-        <p className="font-moul text-sm md:text-base text-emerald-900 leading-relaxed sm:text-right">
+        <p
+          className="text-sm md:text-base text-emerald-900 leading-relaxed sm:text-right"
+          style={{ fontFamily: getCardFontCss(sizing.fontFamily) }}
+        >
           {fullSentence}
         </p>
       </div>

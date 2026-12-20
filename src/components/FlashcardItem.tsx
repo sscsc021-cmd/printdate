@@ -1,5 +1,14 @@
-import type { FlashcardData, SizingSettings } from '../data/calendarData';
+import { getCardFontCss, type FlashcardData, type SizingSettings } from '../data/calendarData';
 import { CardMotif, ScissorsIcon } from './CardMotif';
+
+function darkenHex(hex: string, amount = 0.28): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#334155';
+  const r = Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * (1 - amount)));
+  const g = Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * (1 - amount)));
+  const b = Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * (1 - amount)));
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
 
 interface FlashcardItemProps {
   card: FlashcardData;
@@ -62,19 +71,45 @@ export function FlashcardItem({
       ? `${uniformBoardFontPx.toFixed(1)}px`
       : `${uniformPrintFontMm.toFixed(2)}mm`;
 
+  // Proportional icon sizing balanced cleanly against the bold Khmer Moul text
+  const printIconMm = Math.min(14.5, Math.max(8.5, sizing.fontSizeMm * 1.08));
+  const printIconBottomMm = sizing.showSizeLabel ? 4.2 : 2.2;
+  const printMedallionTopMm = printIconBottomMm + printIconMm + 4.0;
+  const boardIconPx = Math.round(Math.max(28, Math.min(40, uniformBoardFontPx * 1.55)));
+  const boardMedallionTopPx = 6 + boardIconPx + 14;
+
   // Exact identical text slot coordinates so every card's baseline lines up dead-level on the row
-  const textSlotTop = mode === 'board' ? '22px' : `${Math.max(9.5, sizing.holeOffsetMm + 4.5)}mm`;
+  const textSlotTop = mode === 'board' ? '20px' : `${Math.max(9.5, sizing.holeOffsetMm + 4.5)}mm`;
   const textSlotBottom = sizing.showCornerMotif
     ? mode === 'board'
-      ? '43px'
-      : sizing.showSizeLabel
-      ? '12.5mm'
-      : '11mm'
+      ? `${boardMedallionTopPx + 2}px`
+      : `${(printMedallionTopMm + 0.8).toFixed(1)}mm`
     : mode === 'board'
     ? '10px'
     : '3.5mm';
   const textSlotSide = mode === 'board' ? '5px' : '2mm';
   const borderRadius = mode === 'board' ? '12px' : '4mm';
+
+  // Selectable Khmer typography effect (normal flat, soft drop shadow, or tactile 3D extruded)
+  const textEffect = sizing.textEffect ?? '3d';
+  const extrudeColor = darkenHex(palette.text, 0.34);
+  const extrudeDeep = darkenHex(palette.text, 0.5);
+  const text3DShadow =
+    isInkSaver || textEffect === 'normal'
+      ? 'none'
+      : textEffect === 'shadow'
+      ? mode === 'board'
+        ? '0 2px 3.5px rgba(15,23,42,0.32)'
+        : '0 0.55mm 0.9mm rgba(15,23,42,0.3)'
+      : mode === 'board'
+      ? isPlayful
+        ? `-0.6px -0.6px 0 rgba(255,255,255,0.88), 0 1px 0 ${extrudeColor}, 0 2px 0 ${extrudeColor}, 0 3px 0 ${extrudeDeep}, 0 4.5px 6px rgba(15,23,42,0.28)`
+        : `-0.5px -0.5px 0 rgba(255,255,255,0.82), 0 1.2px 0 ${extrudeColor}, 0 2.6px 4px rgba(15,23,42,0.2)`
+      : isPlayful
+      ? `-0.22mm -0.22mm 0 rgba(255,255,255,0.9), 0 0.28mm 0 ${extrudeColor}, 0 0.55mm 0 ${extrudeColor}, 0 0.82mm 0 ${extrudeDeep}, 0 1.25mm 1.6mm rgba(15,23,42,0.28)`
+      : `-0.18mm -0.18mm 0 rgba(255,255,255,0.84), 0 0.35mm 0 ${extrudeColor}, 0 0.75mm 1.1mm rgba(15,23,42,0.2)`;
+
+  const medallionLedgeColor = darkenHex(palette.border, 0.26);
 
   return (
     <div
@@ -169,32 +204,57 @@ export function FlashcardItem({
           />
         )}
 
-        {/* Single vibrant centered category icon badge at the bottom of every card */}
+        {/* Single proportional 3D glossy raised sticker icon medallion at the bottom of every card */}
         {sizing.showCornerMotif && card.motif !== 'none' && (
           <div
             className="pointer-events-none absolute left-1/2 -translate-x-1/2 flex items-center justify-center rounded-full"
             style={{
-              bottom: mode === 'board' ? '5px' : sizing.showSizeLabel ? '3.8mm' : '2.5mm',
-              padding: mode === 'board' ? '3px' : '0.6mm',
-              backgroundColor: isInkSaver ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.88)',
+              bottom: mode === 'board' ? '6px' : `${printIconBottomMm}mm`,
+              padding: mode === 'board' ? '4.5px' : '1.25mm',
+              background: isInkSaver
+                ? 'radial-gradient(circle at 35% 28%, #FFFFFF 0%, #F8FAFC 100%)'
+                : `radial-gradient(circle at 32% 24%, #FFFFFF 0%, #FFFFFF 48%, ${palette.bg} 100%)`,
               border: isInkSaver
-                ? `0.25mm solid ${palette.border}66`
-                : `${mode === 'board' ? '1.5px' : '0.28mm'} solid ${palette.border}80`,
-              boxShadow:
-                mode === 'board'
-                  ? '0 2px 5px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255,255,255,0.95)'
-                  : 'none',
+                ? `${mode === 'board' ? '1.5px' : '0.35mm'} solid ${palette.border}`
+                : `${mode === 'board' ? '2px' : '0.45mm'} solid ${palette.border}`,
+              boxShadow: isInkSaver
+                ? '0 1px 2px rgba(15,23,42,0.12)'
+                : mode === 'board'
+                ? `0 3px 0 ${medallionLedgeColor}, 0 6px 10px -2px rgba(15,23,42,0.34), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 3px ${palette.border}44`
+                : `0 0.75mm 0 ${medallionLedgeColor}, 0 1.45mm 2.2mm rgba(15,23,42,0.28), inset 0 0.55mm 0.8mm rgba(255,255,255,0.95), inset 0 -0.5mm 0.8mm ${palette.border}44`,
             }}
           >
-            <CardMotif
-              type={card.motif}
-              color={palette.accent}
-              size={
-                mode === 'board'
-                  ? 26
-                  : Math.max(18, Math.min(24, Math.round(sizing.heightMm * 0.34)))
-              }
-            />
+            {/* Subtle top glossy dome shine on the 3D badge */}
+            {!isInkSaver && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-full"
+                style={{
+                  top: '10%',
+                  left: '18%',
+                  right: '18%',
+                  height: '32%',
+                  background:
+                    'linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0) 100%)',
+                }}
+              />
+            )}
+            <div
+              className="relative flex items-center justify-center"
+              style={{
+                filter: isInkSaver
+                  ? 'none'
+                  : mode === 'board'
+                  ? 'drop-shadow(0 2px 2.5px rgba(15,23,42,0.28))'
+                  : 'drop-shadow(0 0.55mm 0.65mm rgba(15,23,42,0.28))',
+              }}
+            >
+              <CardMotif
+                type={card.motif}
+                color={palette.accent}
+                size={mode === 'board' ? boardIconPx : `${printIconMm.toFixed(1)}mm`}
+              />
+            </div>
           </div>
         )}
 
@@ -334,7 +394,7 @@ export function FlashcardItem({
           </div>
         )}
 
-        {/* Main Card Text in Khmer Moul — pinned in identical band for dead-level row alignment */}
+        {/* Main Card Text in Khmer Moul — 3D embossed style pinned in identical band for dead-level row alignment */}
         <div
           className="pointer-events-none absolute flex items-center justify-center z-10"
           style={{
@@ -345,12 +405,14 @@ export function FlashcardItem({
           }}
         >
           <span
-            className="font-moul tracking-normal text-center"
+            className="tracking-normal text-center"
             style={{
+              fontFamily: getCardFontCss(sizing.fontFamily),
               fontSize: fontSizeStyle,
               lineHeight: 1.5,
               whiteSpace: 'nowrap',
               display: 'block',
+              textShadow: text3DShadow,
             }}
           >
             {card.text}

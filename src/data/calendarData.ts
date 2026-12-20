@@ -8,6 +8,8 @@ export function toKhmerNum(num: number | string): string {
 }
 
 export type CardThemeId = 'pastel' | 'playful' | 'ink-saver';
+export type CardFontId = 'moul' | 'battambang' | 'koulen' | 'bokor' | 'dangrek' | 'hanuman';
+export type CardTextEffect = 'normal' | 'shadow' | '3d';
 export type PaperFormatId = 'a4-portrait' | 'a4-landscape' | 'letter-portrait';
 export type SectionId =
   | 'days'
@@ -106,6 +108,20 @@ export type MotifType =
   | 'zodiac-rooster'
   | 'zodiac-dog'
   | 'zodiac-pig'
+  | 'month-rice'
+  | 'month-breeze'
+  | 'month-lantern'
+  | 'month-blossom'
+  | 'month-newyear'
+  | 'month-sprout'
+  | 'month-candle'
+  | 'month-offering'
+  | 'month-boat'
+  | 'month-loypratip'
+  | 'month-heart'
+  | 'month-songkran'
+  | 'month-rainbow'
+  | 'month-snowflake'
   | 'none';
 
 export const ZODIAC_MOTIFS: MotifType[] = [
@@ -122,6 +138,66 @@ export const ZODIAC_MOTIFS: MotifType[] = [
   'zodiac-dog',
   'zodiac-pig',
 ];
+
+// Authentic cultural & seasonal icon for each of the 12 Khmer Lunar Months
+export const LUNAR_MONTH_MOTIFS: MotifType[] = [
+  'month-rice',      // មិគសិរ (រដូវច្រូតកាត់)
+  'month-breeze',    // បុស្ស (រដូវត្រជាក់ខ្យល់ធ្លាក់)
+  'month-lantern',   // មាឃ (មាឃបូជា)
+  'month-blossom',   // ផល្គុន (ផ្ការីករដូវប្រាំង)
+  'month-newyear',   // ចេត្រ (ចូលឆ្នាំខ្មែរ)
+  'lotus',           // ពិសាខ (វិសាខបូជា)
+  'month-sprout',    // ជេស្ឋ (រដូវដាំដុះ)
+  'month-candle',    // អាសាឍ (ចូលព្រះវស្សា)
+  'rain',            // ស្រាពណ៍ (រដូវភ្លៀងធ្លាក់)
+  'month-offering',  // ភទ្របទ (ភ្ជុំបិណ្ឌ)
+  'month-boat',      // អស្សុជ (ទឹកឡើង ប្រណាំងទូក)
+  'month-loypratip', // កត្តិក (បណ្តែតប្រទីប សំពះព្រះខែ)
+];
+
+// Distinct real-world seasonal & holiday icon for each of the 12 Solar Months
+export const SOLAR_MONTH_MOTIFS: MotifType[] = [
+  'month-newyear',    // មករា (ចូលឆ្នាំសកល)
+  'month-heart',      // កុម្ភៈ (ទិវាក្តីស្រឡាញ់)
+  'flower',           // មីនា (ផ្ការីក)
+  'month-songkran',   // មេសា (បុណ្យចូលឆ្នាំខ្មែរ)
+  'leaf',             // ឧសភា (ស្លឹកឈើខៀវខ្ចី)
+  'month-rainbow',    // មិថុនា (ឥន្ទធនូរដូវភ្លៀង)
+  'sun',              // កក្កដា (ពន្លឺថ្ងៃក្តៅ)
+  'rain',             // សីហា (ភ្លៀងធ្លាក់)
+  'month-rice',       // កញ្ញា (ស្រូវទុំ)
+  'month-loypratip',  // តុលា (ព្រះខែភ្លឺ)
+  'month-boat',       // វិច្ឆិកា (បុណ្យអុំទូក)
+  'month-snowflake',  // ធ្នូ (ខែរងា ធ្នូ)
+];
+
+export const FONT_OPTIONS: {
+  id: CardFontId;
+  label: string;
+  cssFamily: string;
+  sample: string;
+}[] = [
+  { id: 'moul', label: 'មូល (Moul)', cssFamily: '"Moul", "Battambang", serif', sample: 'កខគ' },
+  { id: 'koulen', label: 'គូលែន (Koulen)', cssFamily: '"Koulen", "Battambang", sans-serif', sample: 'កខគ' },
+  { id: 'dangrek', label: 'ដងរែក (Dangrek)', cssFamily: '"Dangrek", "Battambang", sans-serif', sample: 'កខគ' },
+  { id: 'bokor', label: 'បូកគោ (Bokor)', cssFamily: '"Bokor", "Battambang", serif', sample: 'កខគ' },
+  { id: 'battambang', label: 'បាត់ដំបង (Battambang)', cssFamily: '"Battambang", system-ui, sans-serif', sample: 'កខគ' },
+  { id: 'hanuman', label: 'ហនុមាន (Hanuman)', cssFamily: '"Hanuman", "Battambang", serif', sample: 'កខគ' },
+];
+
+export const TEXT_EFFECT_OPTIONS: {
+  id: CardTextEffect;
+  label: string;
+  desc: string;
+}[] = [
+  { id: 'normal', label: 'អក្សរធម្មតា', desc: 'រាបស្មើ ច្បាស់' },
+  { id: 'shadow', label: 'អក្សរស្រមោល', desc: 'មានស្រមោលទន់' },
+  { id: '3d', label: 'អក្សរ 3D', desc: 'ផុសឡើង ទាក់ភ្នែក' },
+];
+
+export function getCardFontCss(fontId?: CardFontId): string {
+  return FONT_OPTIONS.find((f) => f.id === fontId)?.cssFamily ?? FONT_OPTIONS[0].cssFamily;
+}
 
 export interface CardPalette {
   bg: string;
@@ -147,7 +223,9 @@ export type CardLengthMode = 'by-category' | 'per-card' | 'uniform';
 export interface SizingSettings {
   widthMm: number;
   heightMm: number;
-  fontSizeMm: number; // exact uniform Khmer Moul font size in mm
+  fontSizeMm: number; // exact uniform Khmer font size in mm
+  fontFamily: CardFontId; // selectable Khmer Google Font
+  textEffect: CardTextEffect; // normal | shadow | 3d
   cardLengthMode: CardLengthMode; // 'by-category' (longest in each ring group), 'per-card', or 'uniform'
   autoFitWidth: boolean; // automatically expand card length/height to match fontSizeMm
   paperSaverMode: boolean; // tightly pack cards across all categories to fill sheets & save paper
@@ -228,6 +306,8 @@ export const DEFAULT_SIZING: SizingSettings = {
   widthMm: 108,
   heightMm: 56,
   fontSizeMm: 10.5,
+  fontFamily: 'moul',
+  textEffect: '3d',
   cardLengthMode: 'by-category',
   autoFitWidth: true,
   paperSaverMode: true,
@@ -239,7 +319,7 @@ export const DEFAULT_SIZING: SizingSettings = {
   borderStyle: 'dashed',
   showHoleGuides: true,
   showCutMarks: true,
-  showSizeLabel: true,
+  showSizeLabel: false,
   showCornerMotif: true,
   gapMm: 3,
 };
@@ -400,7 +480,7 @@ export const DAYS_DATA: FlashcardData[] = [
     id: 'day-thu',
     section: 'days',
     text: 'ថ្ងៃព្រហស្បតិ៍',
-    palette: { bg: '#D1FAE5', text: '#065F46', border: '#34D399', accent: '#059669', softBg: '#ECFDF5' },
+    palette: { bg: '#FFEDD5', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFF7ED' },
     motif: 'lotus',
   },
   {
@@ -531,7 +611,7 @@ export function buildAllCards(
       section: 'static',
       ringGroup: 'phase',
       text: 'កើត',
-      palette: { bg: '#E0F2FE', text: '#075985', border: '#38BDF8', accent: '#0284C7', softBg: '#F0F9FF' },
+      palette: { bg: '#CFFAFE', text: '#155E75', border: '#22D3EE', accent: '#0891B2', softBg: '#ECFEFF' },
       motif: 'waxing',
     },
     {
@@ -557,7 +637,7 @@ export function buildAllCards(
     section: 'animalYears',
     ringGroup: 'animalYear',
     text: name,
-    palette: { bg: '#F3E8FF', text: '#581C87', border: '#C084FC', accent: '#9333EA', softBg: '#FAF5FF' },
+    palette: { bg: '#F3E8FF', text: '#581C87', border: '#A855F7', accent: '#9333EA', softBg: '#FAF5FF' },
     motif: ZODIAC_MOTIFS[idx] ?? 'star',
   }));
 
@@ -566,7 +646,7 @@ export function buildAllCards(
     section: 'saks',
     ringGroup: 'sak',
     text: name,
-    palette: { bg: '#EDE9FE', text: '#4C1D95', border: '#A78BFA', accent: '#7C3AED', softBg: '#F5F3FF' },
+    palette: { bg: '#FAE8FF', text: '#86198F', border: '#E879F9', accent: '#C026D3', softBg: '#FDF4FF' },
     motif: 'sak',
   }));
 
@@ -576,7 +656,7 @@ export function buildAllCards(
     section: 'buddhistYears',
     ringGroup: 'buddhistEra',
     text: label,
-    palette: { bg: '#FEF3C7', text: '#92400E', border: '#FBBF24', accent: '#D97706', softBg: '#FFFBEB' },
+    palette: { bg: '#FEF3C7', text: '#92400E', border: '#F59E0B', accent: '#D97706', softBg: '#FFFBEB' },
     motif: 'lotus',
   }));
 
@@ -586,7 +666,7 @@ export function buildAllCards(
     section: 'solarYears',
     ringGroup: 'solarYear',
     text: label,
-    palette: { bg: '#FEE2E2', text: '#991B1B', border: '#F87171', accent: '#DC2626', softBg: '#FEF2F2' },
+    palette: { bg: '#DBEAFE', text: '#1E40AF', border: '#3B82F6', accent: '#2563EB', softBg: '#EFF6FF' },
     motif: 'globe',
   }));
 
@@ -595,8 +675,8 @@ export function buildAllCards(
     section: 'lunarMonths',
     ringGroup: 'lunarMonths',
     text: `ខែ${m}`,
-    palette: { bg: '#DCFCE7', text: '#065F46', border: '#34D399', accent: '#059669', softBg: '#ECFDF5' },
-    motif: 'moon',
+    palette: { bg: '#CCFBF1', text: '#115E59', border: '#14B8A6', accent: '#0D9488', softBg: '#F0FDFA' },
+    motif: LUNAR_MONTH_MOTIFS[idx] ?? 'moon',
   }));
 
   const solarMonths: FlashcardData[] = SOLAR_MONTHS_LIST.map((m, idx) => ({
@@ -604,8 +684,8 @@ export function buildAllCards(
     section: 'solarMonths',
     ringGroup: 'solarMonths',
     text: `ខែ${m}`,
-    palette: { bg: '#FFE4E6', text: '#9F1239', border: '#FB7185', accent: '#E11D48', softBg: '#FFF1F2' },
-    motif: 'sun',
+    palette: { bg: '#ECFCCB', text: '#3F6212', border: '#84CC16', accent: '#65A30D', softBg: '#F7FEE7' },
+    motif: SOLAR_MONTH_MOTIFS[idx] ?? 'sun',
   }));
 
   const lunarDays: FlashcardData[] = Array.from({ length: 15 }, (_, i) => ({
@@ -614,7 +694,7 @@ export function buildAllCards(
     ringGroup: 'lunarDays',
     text: toKhmerNum(i + 1),
     isLargeNumber: true,
-    palette: { bg: '#EFF6FF', text: '#1E3A8A', border: '#60A5FA', accent: '#2563EB', softBg: '#F8FAFC' },
+    palette: { bg: '#E0F2FE', text: '#075985', border: '#38BDF8', accent: '#0284C7', softBg: '#F0F9FF' },
     motif: 'lunar-badge',
   }));
 
@@ -624,7 +704,7 @@ export function buildAllCards(
     ringGroup: 'solarDays',
     text: toKhmerNum(i + 1),
     isLargeNumber: true,
-    palette: { bg: '#FFF7ED', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFFBEB' },
+    palette: { bg: '#FFEDD5', text: '#9A3412', border: '#FB923C', accent: '#EA580C', softBg: '#FFF7ED' },
     motif: 'solar-badge',
   }));
 

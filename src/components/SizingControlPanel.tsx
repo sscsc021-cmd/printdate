@@ -1,8 +1,10 @@
 import { RotateCcw, Check } from 'lucide-react';
 import {
+  FONT_OPTIONS,
   PAPER_FORMATS,
   SECTION_METAS,
   SIZE_PRESETS,
+  TEXT_EFFECT_OPTIONS,
   THEME_OPTIONS,
   toKhmerNum,
   type GridCapacity,
@@ -315,9 +317,73 @@ export function SizingControlPanel({
           </div>
         </div>
 
-        {/* Column 2: Paper, Theme & Print Guides */}
+        {/* Column 2: Typography, Paper, Theme & Print Guides */}
         <div className="space-y-4">
-          <div className="text-sm font-bold text-slate-800">២. រចនាបថកាត និងក្រដាស</div>
+          <div className="text-sm font-bold text-slate-800">២. ពុម្ពអក្សរ រចនាបថកាត និងក្រដាស</div>
+
+          {/* Khmer Font Family Picker (2x3 grid with live glyph preview) */}
+          <div className="space-y-1.5">
+            <div className="text-xs font-bold text-slate-700">ពុម្ពអក្សរខ្មែរ (Font)</div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {FONT_OPTIONS.map((font) => {
+                const active = (sizing.fontFamily ?? 'moul') === font.id;
+                return (
+                  <button
+                    key={font.id}
+                    type="button"
+                    onClick={() => onChangeSizing({ fontFamily: font.id })}
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'border-sky-500 bg-sky-50 text-sky-900 shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[11px] font-bold truncate leading-tight">
+                        {font.label.split(' ')[0]}
+                      </span>
+                      <span className="block text-[10px] text-slate-400 truncate leading-tight mt-0.5">
+                        {font.id}
+                      </span>
+                    </span>
+                    <span
+                      className="text-sm text-sky-800 shrink-0 leading-none"
+                      style={{ fontFamily: font.cssFamily }}
+                    >
+                      {font.sample}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Text Effect Switcher: Normal | Shadow | 3D */}
+          <div className="space-y-1.5">
+            <div className="text-xs font-bold text-slate-700">ទម្រង់អក្សរ</div>
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+              {TEXT_EFFECT_OPTIONS.map((eff) => {
+                const active = (sizing.textEffect ?? '3d') === eff.id;
+                return (
+                  <button
+                    key={eff.id}
+                    type="button"
+                    onClick={() => onChangeSizing({ textEffect: eff.id })}
+                    className={`rounded-lg px-1.5 py-2 text-center transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-white text-sky-900 shadow-sm font-bold'
+                        : 'text-slate-600 hover:text-slate-900 font-medium'
+                    }`}
+                  >
+                    <div className="text-[11px] leading-tight whitespace-nowrap">{eff.label}</div>
+                    <div className="text-[10px] text-slate-400 leading-tight mt-0.5 truncate">
+                      {eff.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Theme selector */}
           <div className="space-y-2">

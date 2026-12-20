@@ -1,17 +1,22 @@
-import { PAPER_FORMATS, type PaperFormatId } from '../data/calendarData';
+import {
+  PAPER_FORMATS,
+  getCardFontCss,
+  type CardFontId,
+  type PaperFormatId,
+} from '../data/calendarData';
 
 const REF_FONT_PX = 100;
 
 let sharedCanvas: HTMLCanvasElement | null = null;
 
-function getMeasureContext(): CanvasRenderingContext2D | null {
+function getMeasureContext(fontFamily?: CardFontId): CanvasRenderingContext2D | null {
   if (typeof document === 'undefined') return null;
   if (!sharedCanvas) {
     sharedCanvas = document.createElement('canvas');
   }
   const ctx = sharedCanvas.getContext('2d');
   if (ctx) {
-    ctx.font = `${REF_FONT_PX}px "Moul", "Battambang", serif`;
+    ctx.font = `${REF_FONT_PX}px ${getCardFontCss(fontFamily)}`;
   }
   return ctx;
 }
@@ -65,9 +70,9 @@ function estimateKhmerEm(text: string): number {
 /**
  * Measures a single string's rendered width in `em` units using the real loaded Khmer Moul font.
  */
-export function measureSingleTextEm(text: string): number {
+export function measureSingleTextEm(text: string, fontFamily?: CardFontId): number {
   if (!text) return 2;
-  const ctx = getMeasureContext();
+  const ctx = getMeasureContext(fontFamily);
   if (ctx) {
     const metrics = ctx.measureText(text);
     const em = (metrics.width / REF_FONT_PX) * 1.05;
@@ -78,14 +83,14 @@ export function measureSingleTextEm(text: string): number {
 }
 
 /**
- * Measures the widest text string in `em` units using the real loaded Khmer Moul font.
+ * Measures the widest text string in `em` units using the real loaded Khmer font.
  */
-export function measureMaxTextEm(texts: string[]): number {
+export function measureMaxTextEm(texts: string[], fontFamily?: CardFontId): number {
   if (texts.length === 0) return 6;
   let maxEm = 0;
   for (const text of texts) {
     if (!text) continue;
-    const em = measureSingleTextEm(text);
+    const em = measureSingleTextEm(text, fontFamily);
     if (em > maxEm) maxEm = em;
   }
   return Math.max(3, maxEm);
@@ -102,11 +107,12 @@ export function computeUniformHeightMm(
 ): number {
   const paper = PAPER_FORMATS[paperId];
   const maxHeightMm = Math.floor(paper.heightMm - paper.marginMm * 2 - 20);
-  const textBoxHeightMm = fontSizeMm * 2.25;
+  const textBoxHeightMm = fontSizeMm * 2.1;
   const topSpaceMm = holeOffsetMm + 7.5;
-  const bottomSpaceMm = 15;
+  const iconSizeMm = Math.min(14.5, Math.max(8.5, fontSizeMm * 1.08));
+  const bottomSpaceMm = iconSizeMm + 7.6;
   const rawHeightMm = topSpaceMm + textBoxHeightMm + bottomSpaceMm;
-  return Math.min(maxHeightMm, Math.max(54, Math.ceil(rawHeightMm)));
+  return Math.min(maxHeightMm, Math.max(56, Math.ceil(rawHeightMm)));
 }
 
 /**
@@ -116,11 +122,12 @@ export function computeUniformHeightMm(
 export function computePerCardWidthMm(
   text: string,
   fontSizeMm: number,
-  paperId: PaperFormatId
+  paperId: PaperFormatId,
+  fontFamily?: CardFontId
 ): number {
   const paper = PAPER_FORMATS[paperId];
   const maxWidthMm = Math.floor(paper.widthMm - paper.marginMm * 2);
-  const em = measureSingleTextEm(text);
+  const em = measureSingleTextEm(text, fontFamily);
   // Symmetric side padding (6.5mm left + 6.5mm right) keeps borders neat & cut-friendly
   const horizontalPaddingMm = 13;
   const minWidthMm = Math.max(34, Math.ceil(fontSizeMm * 3.1));
