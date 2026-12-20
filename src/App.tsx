@@ -31,6 +31,8 @@ import { CardCustomizerPanel } from './components/CardCustomizerPanel';
 import { PrintSheetPreview } from './components/PrintSheetPreview';
 import { PrintPreviewModal } from './components/PrintPreviewModal';
 import { SpellingReviewModal } from './components/SpellingReviewModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { exportSheetsToPdf } from './utils/pdfExporter';
 import { scanAllCardsSpelling } from './utils/khmerSpellCheck';
 import {
@@ -484,13 +486,18 @@ export default function App() {
     <div className="min-h-screen flex flex-col text-slate-800">
       {/* Top Bar Contract: 3 clean single-row zones */}
       <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 md:gap-8 px-4 sm:px-6 h-16">
-          {/* Zone 1: Brand wordmark */}
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 md:gap-8 px-3 sm:px-6 h-16">
+          {/* Zone 1: Brand logo & wordmark */}
           <a
             href="#top"
-            className="font-moul text-base md:text-lg text-sky-900 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 font-moul text-xs sm:text-base md:text-lg text-sky-900 whitespace-nowrap shrink-0"
           >
-            កាតកាលបរិច្ឆេទវិលជុំ
+            <img
+              src="/pwa-192x192.png"
+              alt="Logo កាតកាលបរិច្ឆេទវិលជុំ"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl shadow-sm border border-emerald-900/15 shrink-0"
+            />
+            <span>កាតកាលបរិច្ឆេទវិលជុំ</span>
           </a>
 
           {/* Zone 2: Clean single-line text links */}
@@ -515,16 +522,18 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Zone 3: 1 primary CTA opening full-screen Preview before PDF download */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Install button (when eligible) + primary Preview/PDF CTA */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <PWAInstallButton />
             <button
               type="button"
               onClick={() => setShowPreviewModal(true)}
               disabled={pages.length === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-sky-400 text-white font-bold text-xs sm:text-sm px-4 py-2.5 shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-sky-400 text-white font-bold text-xs sm:text-sm px-2.5 sm:px-4 py-2 sm:py-2.5 shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Eye className="h-4 w-4" />
-              <span>ព្រីវីយូ / PDF</span>
+              <Eye className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">ព្រីវីយូ / PDF</span>
+              <span className="sm:hidden">PDF</span>
             </button>
           </div>
         </div>
@@ -809,6 +818,8 @@ export default function App() {
           <span className="leading-snug">{toast.message}</span>
         </div>
       )}
+      {/* Offline Status Banner */}
+      <OfflineIndicator />
     </div>
   );
 }
