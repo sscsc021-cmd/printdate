@@ -493,7 +493,7 @@ export default function App() {
             className="flex items-center gap-2 sm:gap-2.5 font-moul text-xs sm:text-base md:text-lg text-sky-900 whitespace-nowrap shrink-0"
           >
             <img
-              src="/pwa-192x192.png"
+              src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
               alt="Logo កាតកាលបរិច្ឆេទវិលជុំ"
               className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl shadow-sm border border-emerald-900/15 shrink-0"
             />

@@ -6,7 +6,11 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const rawBase = process.env.VITE_BASE_PATH || '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -22,7 +26,7 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         manifest: {
-          id: '/',
+          id: base,
           name: 'កាតកាលបរិច្ឆេទវិលជុំ',
           short_name: 'កាតថ្ងៃខែ',
           description:
@@ -32,23 +36,23 @@ export default defineConfig(() => {
           background_color: '#0d4436',
           display: 'standalone',
           orientation: 'any',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -59,22 +63,22 @@ export default defineConfig(() => {
               name: 'ក្តារខៀនវិលជុំ',
               short_name: 'ក្តារខៀន',
               description: 'បើកក្តារខៀនសាកល្បងកាលបរិច្ឆេទវិលជុំ',
-              url: '/#blackboard',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+              url: `${base}#blackboard`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
             {
               name: 'កំណត់ទំហំកាត',
               short_name: 'ទំហំកាត',
               description: 'កែប្រែទំហំអក្សរ និងប្រវែងកាត',
-              url: '/#sizing',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+              url: `${base}#sizing`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
             {
               name: 'ព្រីវីយូ និង PDF',
               short_name: 'ទាញយក PDF',
               description: 'មើលសន្លឹកកាតមុនទាញយកជា PDF',
-              url: '/#preview',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+              url: `${base}#preview`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
           ],
         },

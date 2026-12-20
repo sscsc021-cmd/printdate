@@ -54,7 +54,7 @@ export function PWAInstallButton() {
 
               <div className="flex items-center gap-3.5">
                 <img
-                  src="/apple-touch-icon.png"
+                  src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
                   alt="Logo កាតថ្ងៃខែ"
                   className="h-14 w-14 rounded-2xl shadow-md border border-emerald-900/15 shrink-0"
                 />
